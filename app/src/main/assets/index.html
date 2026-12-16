@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antifragile</title>
+<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Six exemples animés (muscle, os et loi de Wolff, système immunitaire, forêt après incendie, hydre, évolution) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--ink:light-dark(#141414,#ececec);--mute:light-dark(#a3a3a3,#6a6a6a);--line:light-dark(#ececec,#232323);--stone:light-dark(#e4e4e2,#2c2c2b);--acc:#ff5a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
+svg{display:block;width:100%;height:auto;stroke-width:2.5;overflow:visible}
+svg .k{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+svg .m{fill:none;stroke:var(--mute);stroke-linecap:round}
+svg .a{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round}
+svg .af{fill:var(--acc)}svg .kf{fill:var(--ink)}svg .mf{fill:var(--mute)}
+svg .bk{fill:var(--bg);stroke:var(--ink);stroke-linejoin:round}
+svg .st{fill:var(--stone);stroke:var(--ink);stroke-linejoin:round}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{min-height:100svh;display:grid;align-items:center;gap:24px;padding:48px 20px;max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(44px,7vw,52px)}
+.hero p{font-size:20px;color:var(--mute);margin:14px 0 0}
+.hero small{display:block;margin-top:28px;font-size:14px;color:var(--mute)}
+.hero .vis{max-width:520px;width:100%;justify-self:center}
+.cue{margin-top:48px;width:1px;height:56px;background:var(--mute);opacity:.6}
+@media(min-width:820px){.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+</style>
+<header class="hero">
+  <div>
+    <h1>Antifragile</h1>
+    <p>Ce qui gagne au désordre.</p>
+    <small>D'après Nassim Nicholas Taleb</small>
+    <div class="cue" aria-hidden="true"></div>
+  </div>
+  <div class="vis"><svg data-s="hero" viewBox="0 0 400 400" role="img" aria-label="Un anneau frappé par des chocs qui grandit à chaque impact"></svg></div>
+</header>
+
+<style>
+.sc{min-height:92svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12svh 20px;max-width:820px;margin:0 auto}
+.sc h2{font-size:32px}
+.sc h2 span{display:block;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:8px}
+.sc .vis{width:100%;max-width:640px;margin:44px 0 28px}
+.ph{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;font-size:14px;color:var(--mute)}
+.ph li{display:flex;align-items:center;gap:8px;transition:color .5s}
+.ph li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .5s}
+.ph li b{font-weight:600}
+.ph li.on{color:var(--ink)}.ph li.on::before{background:var(--acc)}
+.an{font-size:clamp(20px,2.8vw,26px);font-weight:500;line-height:1.3;max-width:26ch;margin:48px 0 0}
+</style>
+<main id="ex"></main>
+
+<style>
+.cmp{padding:14svh 20px 10svh;max-width:1000px;margin:0 auto;text-align:center}
+.cmp h2{font-size:clamp(32px,5vw,48px)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:56px auto 0;max-width:760px}
+.trio svg{max-width:220px;margin:0 auto}
+.trio b{display:block;font-size:18px;font-weight:600;margin-top:14px}
+.trio span{display:block;font-size:14px;color:var(--mute);min-height:1.5em}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 20px;margin:40px 0 0}
+.ctl label{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mute)}
+.ctl input{width:180px;accent-color:var(--acc);height:44px}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 24px;border-radius:999px;cursor:pointer;border:1.5px solid var(--ink);background:none;color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.cnt{font-size:14px;color:var(--mute);margin-top:14px}
+.curve{max-width:760px;margin:72px auto 0;text-align:start}
+.curve p{font-size:14px;color:var(--mute);margin:0 0 10px}
+#cv text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink)}
+#cv text.mu{fill:var(--mute)}
+.end{font-size:clamp(20px,2.8vw,26px);font-weight:500;line-height:1.3;max-width:24ch;margin:18svh auto 4px}
+.end+small{font-size:14px;color:var(--mute)}
+</style>
+<section class="cmp rv">
+  <h2>Un même choc</h2>
+  <div class="trio">
+    <div><svg id="o0" viewBox="0 0 200 220"></svg><b>Fragile</b><span id="s0">intact</span></div>
+    <div><svg id="o1" viewBox="0 0 200 220"></svg><b>Robuste</b><span id="s1">intact</span></div>
+    <div><svg id="o2" viewBox="0 0 200 220"></svg><b>Antifragile</b><span id="s2">—</span></div>
+  </div>
+  <div class="ctl">
+    <label for="iv">Intensité <input id="iv" type="range" min="0.1" max="1" step="0.05" value="0.45"></label>
+    <button class="go" id="go">Choc</button>
+    <button id="rs">Réinitialiser</button>
+  </div>
+  <div class="cnt" id="cnt">0 choc</div>
+  <div class="curve">
+    <p>Effet du choc selon son intensité</p>
+    <svg id="cv" height="240"></svg>
+  </div>
+  <p class="end">« Le vent éteint une bougie et attise le feu. »</p>
+  <small>Nassim Nicholas Taleb, <i>Antifragile</i></small>
+</section>
+<div style="height:12svh"></div>
+
+<script>
+{
+const cl=x=>x<0?0:x>1?1:x, E=x=>{x=cl(x);return x*x*(3-2*x)}, S=(t,a,b)=>E((t-a)/(b-a)), L=(a,b,p)=>a+(b-a)*p, f=n=>+n.toFixed(2);
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const bez=(P,u)=>{const v=1-u;return[0,1].map(i=>v*v*v*P[0][i]+3*v*v*u*P[1][i]+3*v*u*u*P[2][i]+u*u*u*P[3][i])};
+const crv=(P,u0,u1)=>{let d='';for(let k=0;k<=24;k++){const p=bez(P,L(u0,u1,k/24));d+=(k?'L':'M')+f(p[0])+','+f(p[1])}return d};
+
+/* ---------- exemples ---------- */
+const EX=[
+ {k:'muscle',t:'Le muscle',ph:[['Stress','micro-lésions'],['Réponse','réparation'],['Renforcement','hypertrophie']],a:"L'effort d'aujourd'hui devient la capacité de demain."},
+ {k:'bone',t:"L'os",sub:'loi de Wolff',ph:[['Stress','charge'],['Réponse','ostéoblastes'],['Renforcement','densification']],a:'On devient solide là où la vie appuie.'},
+ {k:'immune',t:"L'immunité",ph:[['Stress','infection'],['Réponse','anticorps'],['Renforcement','mémoire']],a:'Chaque épreuve traversée laisse une mémoire qui protège.'},
+ {k:'forest',t:'La forêt',ph:[['Stress','incendie'],['Réponse','germination'],['Renforcement','régénération']],a:'Ce qui brûle fait de la place à ce qui doit pousser.'},
+ {k:'hydra',t:"L'hydre",ph:[['Stress','coupure'],['Réponse','bourgeon'],['Renforcement','deux têtes']],a:'Chaque échec bien encaissé ouvre deux nouvelles voies.'},
+ {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."}
+];
+document.getElementById('ex').innerHTML=EX.map(e=>`<section class="sc rv"><h2>${e.t}${e.sub?`<span>${e.sub}</span>`:''}</h2><div class="vis"><svg data-s="${e.k}" viewBox="0 0 600 300" role="img" aria-label="${e.t} : ${e.ph.map(p=>p[1]).join(', ')}"></svg></div><ul class="ph">${e.ph.map(p=>`<li><b>${p[0]}</b>${p[1]}</li>`).join('')}</ul><p class="an">${e.a}</p></section>`).join('');
+
+const D={};
+
+D.hero=t=>{
+ const T=t*10, H=[1,2.5,4,5.5,7], A=[-.6,2.2,.9,3.8,5.2];
+ let R=58;H.forEach(h=>R+=9*E((T-h)/.9));
+ let s='';
+ H.forEach((h,j)=>{if(T>h)s+=`<circle class="m" stroke-width="1.2" cx="200" cy="200" r="${58+9*j}" opacity="${f(E((T-h)/.6))}"/>`});
+ let d='';
+ for(let k=0;k<=120;k++){const th=k/120*Math.PI*2;let r=R;H.forEach((h,j)=>{if(T>h){const da=Math.atan2(Math.sin(th-A[j]),Math.cos(th-A[j]));r-=18*Math.exp(-(T-h)/.3)*Math.exp(-da*da/.07)}});d+=(k?'L':'M')+f(200+r*Math.cos(th))+','+f(200+r*Math.sin(th))}
+ s+=`<path class="k" stroke-width="3.5" d="${d}Z"/>`;
+ H.forEach((h,j)=>{
+  const p=(T-(h-.7))/.7;
+  if(p>=0&&p<1){const r=L(260,R,p*p);s+=`<circle class="af" r="7" cx="${f(200+r*Math.cos(A[j]))}" cy="${f(200+r*Math.sin(A[j]))}"/>`}
+  const q=T-h;if(q>0&&q<.6){const o=1-q/.6;for(const da of[-.35,0,.35]){const a=A[j]+da,r0=R+10+q*30,r1=r0+14;s+=`<path class="a" opacity="${f(o)}" d="M${f(200+r0*Math.cos(a))},${f(200+r0*Math.sin(a))}L${f(200+r1*Math.cos(a))},${f(200+r1*Math.sin(a))}"/>`}}
+ });
+ return s;
+};
+
+D.muscle=t=>{
+ const bow=34*(S(t,.04,.2)-S(t,.24,.36)),g=S(t,.68,.9),w=L(7,11,g),gap=L(17,21,g),fy=i=>150+(i-2)*gap;
+ let s=`<path class="k" stroke-width="4" d="M100,78V222M500,78V222"/>`;
+ for(let i=-1;i<=5;i++){const o=(i<0||i>4)?g:1;if(o<.01)continue;const y=fy(i);s+=`<path class="k" stroke-width="${f(w)}" opacity="${f(o)}" d="M112,${f(y)}Q300,${f(y+2*bow)} 488,${f(y)}"/>`}
+ const ow=1-S(t,.3,.38);
+ if(ow>0){const y0=fy(4)+bow,wy=238+bow*.7;s+=`<g opacity="${f(ow)}"><path class="k" stroke-width="2" d="M300,${f(y0)}V${f(wy)}"/><rect class="kf" x="272" y="${f(wy)}" width="56" height="30" rx="4"/></g>`}
+ const a=S(t,.12,.22)*(1-S(t,.55,.64)),p=S(t,.36,.56),od=S(t,.34,.4)*(1-S(t,.6,.68));
+ [[0,190],[1,330],[2,250],[3,410],[4,290],[1,210],[3,360]].forEach(([i,x],k)=>{
+  const u=(x-112)/376,y=fy(i)+4*u*(1-u)*bow;
+  if(a>0)s+=`<path class="a" stroke-width="3" opacity="${f(a)}" d="M${x-4},${f(y-9)}L${x+4},${f(y+9)}"/>`;
+  if(od>0){const sy=k%2?50:250;s+=`<circle class="af" r="5" cx="${f(L(x+(k%2?24:-24),x,p))}" cy="${f(L(sy,y,p))}" opacity="${f(od)}"/>`}
+ });
+ return s;
+};
+
+const BONE='M150,125C128,125 124,95 102,100C76,106 76,140 92,150C76,160 76,194 102,200C124,205 128,175 150,175L450,175C472,175 476,205 498,200C524,194 524,160 508,150C524,140 524,106 498,100C476,95 472,125 450,125Z';
+D.bone=t=>{
+ const pr=S(t,.06,.18)-S(t,.26,.36),c=1-.07*pr,g=S(t,.67,.92),tw=L(1.6,3.4,g);
+ let s=`<g transform="translate(0,${f(150*(1-c))}) scale(1,${f(c)})"><path class="bk" stroke-width="${f(L(2.5,6.5,g))}" d="${BONE}"/>`;
+ const xs=[...Array(7)].map((_,i)=>175+i*250/6);
+ xs.forEach(x=>s+=`<path class="k" stroke-width="${f(tw)}" d="M${f(x)},133V167"/>`);
+ const od=S(t,.38,.46)*(1-S(t,.9,.97));
+ for(let i=0;i<6;i++){
+  const x=(xs[i]+xs[i+1])/2;
+  if(g>0)s+=`<path class="k" stroke-width="${f(tw)}" d="M${f(x)},133V${f(L(133,167,g))}"/>`;
+  if(od>0){const y=g>0?L(133,167,g):L(88,133,S(t,.4,.62));s+=`<circle class="af" r="4.5" cx="${f(x)}" cy="${f(y)}" opacity="${f(od)}"/>`}
+ }
+ s+='</g>';
+ const oa=S(t,0,.05)*(1-S(t,.28,.36)),tip=116+L(-40,0,S(t,.02,.14))+9*pr;
+ if(oa>0)[220,300,380].forEach(x=>s+=`<path class="a" stroke-width="3" opacity="${f(oa)}" d="M${x},${f(tip-60)}V${f(tip)}M${x-8},${f(tip-11)}L${x},${f(tip)}L${x+8},${f(tip-11)}"/>`);
+ return s;
+};
+
+D.immune=t=>{
+ const cx=300,cy=150,g=S(t,.68,.88);
+ const ang=[...Array(6)].map((_,i)=>(15+i*60)*Math.PI/180);
+ let s='';
+ if(g>0)s+=`<circle class="k" cx="${cx}" cy="${cy}" r="52" stroke-width="${f(3*g)}" opacity="${f(g)}"/>`;
+ s+=`<circle class="bk" cx="${cx}" cy="${cy}" r="40"/><circle class="k" stroke-width="2" cx="${cx}" cy="${cy}" r="13"/>`;
+ const pr=L(175,66,S(t,.02,.3)),po=1-S(t,.48,.6),ps=1-.6*S(t,.48,.6);
+ const sp=[...Array(6)].map((_,k)=>{const a=k*Math.PI/3;return`M${f(7*Math.cos(a))},${f(7*Math.sin(a))}L${f(12.5*Math.cos(a))},${f(12.5*Math.sin(a))}`}).join('');
+ const ab=S(t,.35,.42)*(1-S(t,.62,.7)),rb=L(38,46,S(t,.36,.5));
+ ang.forEach(a=>{
+  if(po>0)s+=`<g transform="translate(${f(cx+pr*Math.cos(a))},${f(cy+pr*Math.sin(a))}) scale(${f(ps)})" opacity="${f(po)}"><circle class="af" r="7"/><path class="a" stroke-width="2" d="${sp}"/></g>`;
+  if(ab>0)s+=`<g transform="translate(${f(cx+rb*Math.cos(a))},${f(cy+rb*Math.sin(a))}) rotate(${f(a*180/Math.PI)})" opacity="${f(ab)}"><path class="k" stroke-width="2.5" d="M0,0H9M9,0L15,-5M9,0L15,5"/></g>`;
+ });
+ ang.forEach((a,i)=>{const m=S(t,.68+i*.025,.82+i*.025);if(m>0){const b=a+Math.PI/6;s+=`<circle class="k" stroke-width="2" cx="${f(cx+92*Math.cos(b))}" cy="${f(cy+92*Math.sin(b))}" r="${f(7*m)}"/>`}});
+ return s;
+};
+
+const tree=(x,h,o,c='k')=>`<g opacity="${f(o)}"><path class="${c}" d="M${x},240V${f(240-h*.28)}"/><path class="bk" d="M${f(x-h*.24)},${f(240-h*.28)}L${x},${f(240-h)}L${f(x+h*.24)},${f(240-h*.28)}Z"/></g>`;
+D.forest=t=>{
+ let s=`<path class="m" d="M70,240H530"/>`;
+ const oc=1-S(t,.14,.3),ot=1-S(t,.72,.92);
+ [150,250,350,450].forEach(x=>{
+  if(oc>0.01)s+=tree(x,130,oc);
+  if(ot>0)s+=`<path class="k" opacity="${f(ot*(1-oc))}" d="M${x},240V${f(240-130*.5)}"/>`;
+ });
+ const fl=S(t,.04,.16)-S(t,.24,.36);
+ if(fl>0)[[120,60],[165,85],[210,70],[255,95],[300,75],[345,90],[390,65],[435,88],[480,62]].forEach(([x,H],i)=>{const h=H*fl*(1+.12*Math.sin(t*90+i*2));s+=`<path class="af" opacity=".92" d="M${x-7},240C${x-12},${f(240-h*.45)} ${x},${f(240-h*.6)} ${x},${f(240-h)}C${x},${f(240-h*.6)} ${x+12},${f(240-h*.45)} ${x+7},240Z"/>`});
+ const NT=[[130,72],[185,104],[235,86],[290,116],[345,78],[400,98],[460,84]];
+ const sd=S(t,.36,.48),so=S(t,.35,.4)*(1-S(t,.6,.68));
+ NT.forEach(([x,h],i)=>{
+  if(so>0)s+=`<circle class="af" r="4" cx="${x}" cy="${f(L(140,236,sd))}" opacity="${f(so)}"/>`;
+  const sp=S(t,.5,.64),gg=S(t,.66+i*.015,.9+i*.01);
+  if(gg<.12&&sp>0)s+=`<path class="k" d="M${x},240V${f(240-12*sp)}"/>`;
+  if(gg>=.12)s+=tree(x,h*gg,1);
+ });
+ return s;
+};
+
+const HP=[300,175],nk=h=>[HP,[300,135],[h[0],h[1]+45],h];
+const NA=nk([220,95]),NB=nk([300,58]),NC=nk([385,100]),CP=bez(NC,.5);
+const N1=[CP,[CP[0]-4,CP[1]-34],[372,108],[372,68]],N2=[CP,[CP[0]+30,CP[1]-6],[420,132],[446,124]];
+D.hydra=t=>{
+ let s='';
+ const head=(p,r)=>`<circle class="bk" cx="${f(p[0])}" cy="${f(p[1])}" r="${f(r)}"/>`;
+ [NA,NB].forEach(N=>s+=`<path class="k" stroke-width="4" d="${crv(N,0,1)}"/>`+head(N[3],12));
+ if(t<.2)s+=`<path class="k" stroke-width="4" d="${crv(NC,0,1)}"/>`+head(NC[3],12);
+ else{
+  s+=`<path class="k" stroke-width="4" d="${crv(NC,0,.5)}"/>`;
+  const fa=S(t,.2,.36),fo=1-S(t,.24,.36);
+  if(fo>0)s+=`<g transform="translate(${f(14*fa)},${f(150*fa*fa)}) rotate(${f(40*fa)} ${f(CP[0])} ${f(CP[1])})" opacity="${f(fo)}"><path class="k" stroke-width="4" d="${crv(NC,.5,1)}"/>${head(NC[3],12)}</g>`;
+ }
+ const cp=S(t,.1,.2),bo=1-S(t,.24,.3);
+ if(cp>0&&bo>0)s+=`<path class="a" stroke-width="3" opacity="${f(bo)}" d="M${f(CP[0]+24)},${f(CP[1]-24)}L${f(CP[0]+24-48*cp)},${f(CP[1]-24+48*cp)}"/>`;
+ const g1=S(t,.66,.9),g2=S(t,.7,.94);
+ [[N1,g1],[N2,g2]].forEach(([N,g])=>{if(g>0){s+=`<path class="k" stroke-width="4" d="${crv(N,0,g)}"/>`+head(bez(N,g),L(4,12,g))}});
+ const bud=S(t,.42,.62),bdo=S(t,.34,.4)*(1-S(t,.68,.74));
+ if(bdo>0)for(const sg of[-1,1])s+=`<circle class="af" r="${f(4+1.5*Math.sin(t*40))}" cx="${f(CP[0]+sg*7*bud)}" cy="${f(CP[1]-5*bud)}" opacity="${f(bdo)}"/>`;
+ s+=`<path class="bk" d="M289,172Q281,220 268,258L332,258Q319,220 311,172Z"/><path class="m" d="M240,262H360"/>`;
+ return s;
+};
+
+const R7=rng(7),gs=()=>{let u=0;while(!u)u=R7();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R7())};
+const TH=.48,POP=[...Array(30)].map(()=>({tr:cl(.38+.16*gs()),y:112+R7()*86}));
+const SUR=POP.filter(p=>p.tr>=TH),NK=Math.ceil(30/SUR.length)-1;
+const KIDS=[];SUR.forEach(p=>{for(let i=0;i<NK;i++)KIDS.push({p,tr:Math.min(.97,Math.max(TH,p.tr+.04+.06*gs())),y:112+R7()*86,d:R7()*.08})});
+const mean=a=>a.reduce((s,p)=>s+p.tr,0)/a.length,MU0=mean(POP),MU1=mean([...SUR,...KIDS]);
+const X=tr=>100+tr*400;
+const bell=(mu,o,c,w)=>{let d='';for(let k=0;k<=60;k++){const tr=k/60;d+=(k?'L':'M')+f(X(tr))+','+f(272-46*Math.exp(-((tr-mu)**2)/(2*.15*.15)))}return`<path class="${c}" stroke-width="${w}" opacity="${f(o)}" d="${d}"/>`};
+D.evo=t=>{
+ let s='';
+ const zw=S(t,.04,.2)*(TH*400),zo=1-S(t,.62,.8);
+ if(zw>0&&zo>0)s+=`<rect class="af" x="100" y="100" width="${f(zw)}" height="112" opacity="${f(.13*zo)}"/><path class="a" stroke-width="3" opacity="${f(zo)}" d="M${f(100+zw)},100V212"/>`;
+ const die=1-S(t,.18,.32);
+ POP.forEach(p=>{const o=p.tr<TH?die:1;if(o>0)s+=`<circle class="kf" r="5" cx="${f(X(p.tr))}" cy="${f(p.y)}" opacity="${f(o)}"/>`});
+ KIDS.forEach(k=>{const m=S(t,.4+k.d,.62+k.d);if(m>0)s+=`<circle class="kf" r="5" cx="${f(L(X(k.p.tr),X(k.tr),m))}" cy="${f(L(k.p.y,k.y,m))}" opacity="${f(m)}"/>`});
+ s+=`<path class="m" stroke-width="1.5" d="M100,272H500"/>`+bell(MU0,1,'m',1.5);
+ const g=S(t,.68,.86);
+ if(g>0){s+=bell(MU1,g,'k',2.5);const a=S(t,.74,.9);if(a>0){const x0=X(MU0),x1=L(x0,X(MU1),a);s+=`<path class="k" stroke-width="2" d="M${f(x0)},292H${f(x1)}M${f(x1-7)},286L${f(x1)},292L${f(x1-7)},298"/>`}}
+ return s;
+};
+
+/* ---------- moteur ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wrap=(t,inner,fade)=>{if(!fade)return inner;const o=t<.03?t/.03:t>.95?1-(t-.95)/.05:1;return`<g opacity="${f(o)}">${inner}</g>`};
+const SC=[...document.querySelectorAll('svg[data-s]')].map(el=>{const k=el.dataset.s;return{el,k,fn:D[k],P:k==='hero'?10:k==='forest'||k==='evo'?8:7,ph:el.closest('section')?.querySelector('.ph'),vis:k==='hero',t0:performance.now(),last:-1}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=SC.find(s=>s.el===e.target);if(e.isIntersecting&&!s.vis)s.t0=performance.now();s.vis=e.isIntersecting}),{threshold:.25});
+SC.forEach(s=>io.observe(s.el));
+const draw=(s,t)=>{s.el.innerHTML=wrap(t,s.fn(t),s.k!=='hero'||true);if(s.ph){const p=t<.34?0:t<.67?1:2;if(p!==s.last){[...s.ph.children].forEach((li,i)=>li.classList.toggle('on',i===p));s.last=p}}};
+if(RM)SC.forEach(s=>draw(s,s.k==='hero'?.88:.9));
+else{const tick=now=>{SC.forEach(s=>{if(s.vis)draw(s,((now-s.t0)/1000/s.P)%1)});requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
+const ro2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro2.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>ro2.observe(el));
+
+/* ---------- comparaison ---------- */
+const $=id=>document.getElementById(id),O=[0,1,2].map(i=>$('o'+i)),ST=[0,1,2].map(i=>$('s'+i)),iv=$('iv');
+const SH=[[[70,40],[100,40],[100,80]],[[100,40],[130,40],[100,80]],[[130,40],[118,120],[100,80]],[[118,120],[82,120],[100,80]],[[82,120],[70,40],[100,80]]];
+const GX=[38,66,134,160,98],GR=[-64,38,82,-28,118];
+let st;
+const reset=()=>{st={n:0,dmg:0,broken:false,bt:0,cracks:[],grow:1,from:1,rings:[],t:-9,I:0};render(99);status();$('cnt').textContent='0 choc'};
+const R9=rng(11);
+const shock=()=>{
+ const I=+iv.value,now=performance.now()/1000;
+ st.t=now;st.I=I;st.n++;
+ if(!st.broken){st.dmg+=I;if(I>=.6||st.dmg>=1.1){st.broken=true;st.bt=now}else{const n=Math.ceil(I*3);for(let i=0;i<n;i++){let x=84+R9()*32,y=44,d=`M${f(x)},${y}`;for(let j=0;j<3;j++){x+=(R9()-.5)*16;y+=10+R9()*14;d+=`L${f(Math.min(118,Math.max(82,x)))},${f(y)}`}st.cracks.push(d)}}}
+ st.rings.push(st.grow);st.from=st.grow;st.grow=Math.min(2.3,st.grow+.06+.55*I*I);
+ $('cnt').textContent=st.n+(st.n>1?' chocs':' choc');
+ if(RM){render(99);status()}else loop();
+};
+const status=()=>{ST[0].textContent=st.broken?'brisé':st.cracks.length?'fissuré':'intact';ST[1].textContent=st.n?'inchangé':'intact';ST[2].textContent=st.grow>1?'+'+Math.round((st.grow-1)*100)+' %':'—'};
+const glass=(dx)=>`<g transform="translate(${f(dx)},0)"><path class="bk" d="M70,40L130,40L118,120L82,120Z"/>${st.cracks.map(d=>`<path class="k" stroke-width="1.3" d="${d}"/>`).join('')}<path class="k" d="M100,120V174M74,176H126" stroke-width="3"/></g>`;
+const render=e=>{
+ const now=performance.now()/1000,I=st.I;
+ const dx=e>.4&&e<5?I*9*Math.sin((e-.4)*45)*Math.exp(-(e-.4)*5):0;
+ const wave=e<.6?(()=>{const y=L(4,58,cl(e/.4)),o=1-S(e,.32,.55);return`<g opacity="${f(o)}"><path class="a" stroke-width="${f(2+2.5*I)}" d="M74,${f(y)}Q100,${f(y-12)} 126,${f(y)}"/><path class="a" stroke-width="${f(1.5+1.5*I)}" d="M82,${f(y-14)}Q100,${f(y-22)} 118,${f(y-14)}"/></g>`})():'';
+ const ground=`<path class="m" d="M20,200H180"/>`;
+ let a=ground;
+ if(st.broken&&now-st.bt>.4){
+  const p=E((now-st.bt-.4)/.9),hop=-24*Math.sin(Math.PI*p);
+  a+=`<path class="k" stroke-width="3" d="M74,${f(L(176,198,p))}H126"/>`;
+  SH.forEach((tri,i)=>{const cx=(tri[0][0]+tri[1][0]+tri[2][0])/3,cy=(tri[0][1]+tri[1][1]+tri[2][1])/3;a+=`<path class="bk" stroke-width="2" transform="translate(${f((GX[i]-cx)*p)},${f((190-cy)*p+hop)}) rotate(${f(GR[i]*p)} ${f(cx)} ${f(cy)})" d="M${tri.map(q=>q.join(',')).join('L')}Z"/>`});
+  a+=`<path class="k" stroke-width="3" transform="translate(${f(-22*p)},${f(48*p+hop)}) rotate(${f(90*p)} 100 147)" d="M100,120V174"/>`;
+ }else a+=glass(dx);
+ O[0].innerHTML=a+wave;
+ O[1].innerHTML=ground+`<path class="st" transform="translate(${f(dx*.35)},0)" d="M58,198L62,96Q64,80 80,78L126,74Q142,74 142,90L144,198Z"/>`+wave;
+ const s=L(st.from,st.grow,S(e,.45,1.4)),r=32*s;
+ O[2].innerHTML=ground+st.rings.map(g=>`<circle class="m" stroke-width="1.2" cx="100" cy="${f(198-32*g)}" r="${f(32*g)}"/>`).join('')+`<circle class="k" stroke-width="3.5" transform="translate(${f(dx*.6)},0)" cx="100" cy="${f(198-r)}" r="${f(r)}"/>`+wave;
+};
+let raf=0;
+const loop=()=>{cancelAnimationFrame(raf);const step=()=>{const e=performance.now()/1000-st.t;render(e);if(e>.5)status();if(e<2.2)raf=requestAnimationFrame(step);else render(99)};raf=requestAnimationFrame(step)};
+
+const cv=$('cv');
+const chart=()=>{
+ const W=cv.clientWidth||600,H=240,mr=W<480?92:118,ml=8,mt=18,mb=34,I=+iv.value;
+ const x=i=>ml+i*(W-ml-mr),y=v=>mt+(1-v)/2*(H-mt-mb);
+ const line=(fn,c,w,dash)=>{let d='';for(let k=0;k<=40;k++){const i=k/40;d+=(k?'L':'M')+f(x(i))+','+f(y(fn(i)))}return`<path class="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="5 6"':''} d="${d}"/>`};
+ const C=[[i=>-.9*i*i,'m',2,1,'Fragile'],[()=>0,'m',2,0,'Robuste'],[i=>.9*i*i,'k',3,0,'Antifragile']];
+ let s=`<path class="a" stroke-width="1.5" d="M${f(x(I))},${mt}V${H-mb}"/>`;
+ s+=C.map(([fn,c,w,dash])=>line(fn,c,w,dash)).join('');
+ s+=C.map(([fn,c,,,lab])=>`<circle class="${c==='k'?'kf':'mf'}" r="5.5" cx="${f(x(I))}" cy="${f(y(fn(I)))}"/><text x="${f(x(1)+12)}" y="${f(y(fn(1))+5)}" class="${c==='k'?'':'mu'}">${lab}</text>`).join('');
+ s+=`<text class="mu" x="${ml}" y="${H-8}">intensité du choc →</text><text class="mu" x="${ml}" y="${mt-4}">gain</text><text class="mu" x="${ml}" y="${H-mb+18}" opacity="0">.</text>`;
+ cv.setAttribute('viewBox',`0 0 ${W} ${H}`);cv.innerHTML=s;
+};
+const cvo=new ResizeObserver(chart);cvo.observe(cv);
+iv.addEventListener('input',chart);
+$('go').addEventListener('click',shock);
+$('rs').addEventListener('click',()=>{cancelAnimationFrame(raf);reset()});
+reset();chart();
+}
+</script>
+</body>
+</html>
