@@ -1,0 +1,878 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Carnet de Vol Intérieur</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout : une loi par écran. Barre fine en haut, scène centrée (repère, formule, maxime, animation), navigation fixe en bas. Thème sombre unique. */
+:root{
+  --bg:#0a0f16; --panel:#101823; --panel2:#0c131c; --line:#1c2937; --line2:#2a3b4f;
+  --fg:#dbe4ec; --muted:#8597aa; --dim:#5a6c80;
+  --amber:#f0a83a; --amber-soft:rgba(240,168,58,.13); --cyan:#5ec4d3; --cyan-soft:rgba(94,196,211,.12);
+  --good:#6cc58a; --bad:#e8644f;
+  --f-display:"Saira Condensed","Arial Narrow",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-math:"STIX Two Text","Cambria Math",Cambria,Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:28px 28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel2)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel2);border-bottom:1px solid var(--line2)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{font:700 19px/1 var(--f-display);letter-spacing:.07em;text-transform:uppercase;margin-right:auto;white-space:nowrap}
+.brand span{color:var(--amber)}
+.count{white-space:nowrap;font:500 12px var(--f-mono);color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.btn{font:600 14px var(--f-display);letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-width:0}
+.btn:hover{color:var(--fg);background:var(--panel)}
+.btn.acc{color:var(--amber);border-color:var(--amber)}
+main{padding-block:22px 110px}
+@media (max-width:480px){.brand{font-size:16px}.bar .btn{padding:6px 9px;font-size:13px}.bar .wrap{gap:10px}}
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stage.enter{animation:enter .35s ease-out}
+@keyframes enter{from{opacity:0;transform:translateX(var(--dir,24px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stage.enter{animation:none}}
+.meta{font:500 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.meta b{color:var(--amber);font-weight:500}
+.fx{font:400 clamp(24px,4.6vw,38px)/1.35 var(--f-math);color:var(--amber);overflow-x:auto;padding-bottom:2px;text-wrap:balance}
+.fx b{font-weight:500}
+.max{margin:0;font:italic 400 clamp(20px,3.3vw,28px)/1.35 var(--f-math);color:var(--fg);padding-left:16px;border-left:2px solid var(--amber);text-wrap:balance}
+html,body{overflow-x:hidden}
+.simbox{width:100vw;margin-left:calc(50% - 50vw);background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.simbox details.tune{max-width:820px;margin:0 auto}
+.sim canvas{display:block;width:100%;background:var(--bg)}
+details.tune{border-top:1px solid var(--line)}
+details.tune summary{cursor:pointer;list-style:none;font:600 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);padding:10px 16px;display:flex;align-items:center;gap:8px}
+details.tune summary::-webkit-details-marker{display:none}
+details.tune summary::before{content:"+";font-size:14px;width:12px}
+details.tune[open] summary::before{content:"−"}
+.tunebar{padding:0 16px 4px}
+.autobtn{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.autobtn::before{content:"▶ "}
+.autobtn[aria-pressed="true"]{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+.autobtn[aria-pressed="true"]::before{content:"❚❚ "}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;padding:12px 16px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.ctl output{font:500 13px var(--f-mono);color:var(--amber);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;accent-color:var(--amber);margin:6px 0 0}
+.simbtns{display:none}
+.ctrls,.tunebar{display:none!important}
+.simbtns .btn{font-size:13px;padding:5px 10px}
+.readout{font:400 13px/1.6 var(--f-mono);color:var(--fg);padding:12px 16px;border-top:1px solid var(--line);background:var(--panel);overflow-x:auto}
+.readout b{color:var(--amber);font-weight:500}
+.readout .ok{color:var(--good)}.readout .ko{color:var(--bad)}
+table.iter{border-collapse:collapse;font:400 12px var(--f-mono);font-variant-numeric:tabular-nums}
+table.iter th,table.iter td{padding:3px 14px 3px 0;text-align:left;white-space:nowrap}
+table.iter th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line2)}
+table.iter tr.cur td{color:var(--amber)}
+nav.pager{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel2);border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.pager .wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding-block:10px}
+nav.pager .btn{justify-content:center}
+nav.pager .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prev{justify-self:start;max-width:100%}#next{justify-self:end;max-width:100%}
+.toc{position:fixed;inset:0;z-index:20;background:rgba(5,8,12,.72);display:flex;justify-content:center;align-items:flex-start;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.toc[hidden]{display:none}
+.toc .panel{background:var(--panel2);border:1px solid var(--line2);border-radius:4px;width:100%;max-width:820px;max-height:100%;overflow:auto;padding:8px 0 16px}
+.toc .head{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 4px}
+.toc .head b{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.toc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px;padding:0 0 0}
+.toc h3{font:600 11px var(--f-mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0;padding:14px 16px 4px}
+.toc a{display:flex;gap:10px;padding:5px 16px;color:var(--muted);text-decoration:none;font-size:14px}
+.toc a i{font:500 11px var(--f-mono);font-style:normal;color:var(--dim);flex:none;padding-top:2px}
+.toc a:hover{color:var(--fg);background:var(--panel)}
+.toc a.on{color:var(--amber)}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">Carnet <span>de</span> vol</div>
+    <span class="count" id="count">01 / 35</span>
+    <button type="button" class="btn" id="tocbtn" aria-haspopup="true">Sommaire</button>
+  </div>
+</header>
+<main class="wrap"><article class="stage" id="stage" aria-live="polite"></article></main>
+<nav class="pager" aria-label="Navigation entre les lois"><div class="wrap">
+  <button type="button" class="btn" id="prev"><span id="prevl">←</span></button>
+  <span class="count" id="count2"></span>
+  <button type="button" class="btn acc" id="next"><span id="nextl">→</span></button>
+</div></nav>
+<div class="toc" id="toc" hidden><div class="panel" role="dialog" aria-label="Sommaire des lois"><div class="head"><b>Sommaire</b><button type="button" class="btn" id="tocclose">Fermer</button></div><div id="toclist"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- contenu ---------- */
+const DOMS=[
+ {id:'DYN',nom:'Dynamique'},{id:'NRG',nom:'Énergie'},{id:'ORB',nom:'Orbites'},{id:'ROT',nom:'Rotation'},
+ {id:'OSC',nom:'Oscillations & matériaux'},{id:'THM',nom:'Thermodynamique'},{id:'CPX',nom:'Plan complexe'},
+ {id:'RES',nom:'Résistance & peur'},{id:'APP',nom:'Apprentissage & contrôle'},{id:'ADV',nom:'Adversité & antifragilité'},{id:'YIN',nom:'Yin et yang'},{id:'FLO',nom:'Lois de Flo'}];
+const LAWS=[
+{id:'inertie',dom:'DYN',court:'Inertie',nom:'Principe d’inertie',f:'Σ<b>F</b> = 0 &nbsp;⇔&nbsp; <b>v</b> = cte',
+ phys:'Sans force nette, un corps garde sa vitesse, en norme et en direction. La masse mesure la résistance au changement de mouvement.',
+ vie:'Les habitudes sont des corps en mouvement : elles continuent seules, bonnes ou mauvaises. Plus une habitude est ancienne ou liée à ton identité, plus sa masse est grande, et plus il faut de temps pour l’inverser.',
+ maxime:'Ce qui roule continue de rouler ; seule une force change le cap.',
+ action:'Quelle habitude roule en ce moment sans que tu la pilotes ? Nomme la force que tu vas lui opposer.',
+ liens:['dpdt','impulsion','gyro'],sim:'inertie'},
+{id:'dpdt',dom:'DYN',court:'F = dp/dt',nom:'Deuxième loi de Newton',f:'Σ<b>F</b> = m<b>a</b> &nbsp;⇔&nbsp; <b>a</b> = Σ<b>F</b> / m',
+ phys:'L’accélération est proportionnelle à la force nette et inversement proportionnelle à la masse. Pour une même force, plus la masse est grande, plus le changement est lent. Et la force agit d’abord sur la vitesse : la position ne suit qu’ensuite, de plus en plus vite.',
+ vie:'Le changement que tu obtiens dépend de deux choses : l’effort que tu fournis et la masse que tu dois déplacer (engagements, habitudes, inertie de ton environnement). Pour accélérer, tu peux pousser plus fort, ou alléger ce que tu portes. Et un petit effort quotidien finit par infléchir toute la trajectoire, même s’il est invisible au jour le jour.',
+ maxime:'Pour accélérer : pousse plus fort, ou porte moins lourd.',
+ action:'Qu’est-ce qui alourdit ta masse en ce moment ? Que pourrais-tu retirer cette semaine pour qu’un même effort porte plus loin ?',
+ liens:['inertie','impulsion','travail'],sim:'trajectoire'},
+{id:'referentiel',dom:'DYN',court:'Référentiels',nom:'Référentiels non galiléens',f:'<b>F</b><sub>ic</sub> = −2m <b>Ω</b> × <b>v</b><sub>rel</sub>',
+ phys:'Dans un référentiel en rotation, des forces d’inertie apparaissent (Coriolis, centrifuge). Elles n’existent pas pour un observateur galiléen : elles viennent du point de vue.',
+ vie:'Une partie de nos tourments vient du référentiel où l’on se place, pas des choses elles-mêmes. Épictète : « Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu’ils portent sur les choses. »',
+ maxime:'Certaines forces n’existent que dans ton référentiel.',
+ action:'Quelle contrariété du jour disparaîtrait vue d’un référentiel extérieur : dans dix ans, ou par un ami ?',
+ liens:['module','gyro'],sim:'ref'},
+{id:'tec',dom:'NRG',court:'Bilan ΣW',nom:'Théorème de l’énergie cinétique',f:'ΔE<sub>c</sub> = Σ W(<b>F</b><sub>i</sub>)',
+ phys:'La variation d’énergie cinétique égale la somme des travaux de toutes les forces, motrices et résistantes.',
+ vie:'Ce que tu deviens dépend du bilan net, pas seulement de ce que tu fais. Une heure d’entraînement peut être annulée par une nuit courte, des écrans tard ou un stress non géré.',
+ maxime:'Ce n’est pas l’effort qui compte, c’est le bilan net.',
+ action:'Fais le bilan d’hier : quels travaux moteurs, quels travaux résistants ? Lequel peux-tu supprimer ?',
+ liens:['travail','dissipation','vcarre'],sim:'sigmaW'},
+{id:'travail',dom:'NRG',court:'Travail',nom:'Travail d’une force',f:'W = <b>F</b> · d<b>r</b> = F d cos θ',
+ phys:'Seule la composante de la force parallèle au déplacement travaille. Une force sans déplacement, ou perpendiculaire au mouvement, ne fournit aucun travail.',
+ vie:'Pousser un mur toute la journée épuise sans rien produire : l’effort ressenti n’est pas le travail accompli. Les forces perpendiculaires (contraintes, obligations, entourage) ne t’accélèrent pas, mais elles courbent ta trajectoire et te maintiennent en orbite.',
+ maxime:'Seule la part de l’effort alignée avec le but fait avancer.',
+ action:'Quelle tâche d’aujourd’hui pousse un mur ? Réoriente-la ou abandonne-la.',
+ liens:['tec','interf','dpdt'],sim:'travail'},
+{id:'puits',dom:'NRG',court:'Puits',nom:'Puits de potentiel',f:'E = E<sub>c</sub> + E<sub>p</sub>(x), &nbsp;E<sub>c</sub> ≥ 0 ⇒ E ≥ E<sub>p</sub>(x)',
+ phys:'Un corps d’énergie E est confiné là où E ≥ E<sub>p</sub>. Aux points de rebroussement, il s’arrête et repart. L’équilibre stable se situe au minimum de E<sub>p</sub>.',
+ vie:'La zone de confort est un puits : on y oscille, et elle est stable par définition. Pour en sortir, il faut une énergie supérieure à la barrière, pas juste un peu plus d’envie, ou bien abaisser la barrière en changeant d’environnement.',
+ maxime:'Pour sortir du puits : plus d’énergie, ou une barrière plus basse.',
+ action:'Quelle barrière pourrais-tu abaisser au lieu de forcer : préparer ses affaires la veille, supprimer une friction ?',
+ liens:['visviva','inertie'],sim:'puits'},
+{id:'dissipation',dom:'NRG',court:'Dissipation',nom:'Dissipation et systèmes ouverts',f:'ΔE<sub>m</sub> = W<sub>nc</sub> &nbsp;;&nbsp; ΔU = W + Q',
+ phys:'L’énergie mécanique n’est conservée qu’en l’absence de forces non conservatives. Dans le réel, les frottements la dissipent et seul un apport extérieur la maintient. Un système ouvert est défini par les flux qui le traversent.',
+ vie:'Un corps qu’on n’entraîne pas, une compétence inutilisée, une relation non entretenue se dégradent. On n’est pas un stock d’énergie mais un débit : ce qu’on lit, mange, fréquente.',
+ maxime:'Rien ne se maintient sans apport ; tu es ce qui te traverse.',
+ action:'Quel apport quotidien entretient ce qui compte le plus pour toi : sommeil, lecture, relations ?',
+ liens:['entropie','tec','exergie'],sim:'dissip'},
+{id:'visviva',dom:'ORB',court:'Vis-viva',nom:'Vis-viva, libération et effet Oberth',f:'v² = μ (2/r − 1/a), &nbsp;v<sub>lib</sub> = √(2μ/r)',
+ phys:'Une orbite équilibre élan et attraction. Sous la vitesse de libération, on reste lié et l’énergie orbitale est négative ; au-dessus, la trajectoire s’ouvre. Effet Oberth : un même Δv rapporte plus d’énergie au périgée, car ΔE ≈ v Δv.',
+ vie:'Rester lié à un milieu, une dépendance ou un confort n’est pas neutre : c’est un déficit à combler pour s’échapper. Pour changer d’orbite, agis quand tu es déjà lancé : on change de cap plus facilement en mouvement qu’à l’arrêt.',
+ maxime:'Change d’orbite au périgée, quand tu vas déjà vite.',
+ action:'Quel changement tenter maintenant, pendant que l’élan est là ?',
+ liens:['puits','tsio','travail'],sim:'visviva'},
+{id:'levier',dom:'ROT',court:'Levier',nom:'Moment d’une force',f:'<b>M</b> = <b>r</b> × <b>F</b>, &nbsp;M = r F sin θ',
+ phys:'L’effet de rotation d’une force dépend du bras de levier et de l’angle d’application, pas seulement de son intensité.',
+ vie:'Où tu appliques ton effort compte autant que l’effort lui-même. Une petite force au bon endroit (une conversation, une décision, un réglage de l’environnement) déplace plus qu’une grande force mal placée.',
+ maxime:'Donnez-moi un point d’appui et je soulèverai le monde.',
+ action:'Quel est ton plus long bras de levier cette semaine ?',
+ liens:['travail','gyro'],sim:'levier'},
+{id:'gyro',dom:'ROT',court:'Gyroscope',nom:'Moment cinétique',f:'<b>L</b> = I <b>ω</b>, &nbsp;d<b>L</b>/dt = <b>M</b>',
+ phys:'Un corps en rotation rapide résiste aux perturbations de son axe : un couple perturbateur ne le fait que précesser lentement, d’autant moins que L est grand.',
+ vie:'Une vie animée par un but clair et une pratique régulière tient mieux face aux chocs. Une toupie qui ralentit se met à vaciller : quand la pratique s’arrête, les perturbations reprennent le dessus.',
+ maxime:'Ce qui tourne vite autour d’un axe clair ne tombe pas.',
+ action:'Quel est ton axe ? Quelle pratique quotidienne entretient ta rotation ?',
+ liens:['inertie','levier','poles'],sim:'gyro'},
+{id:'resonance',dom:'OSC',court:'Résonance',nom:'Résonance et amortissement',f:'ẍ + 2ζω<sub>0</sub> ẋ + ω<sub>0</sub>² x = F(t)/m',
+ phys:'Une balançoire a son rythme propre. Poussée à ce rythme, chaque poussée s’ajoute à la précédente et l’amplitude grandit énormément ; poussée à contretemps, elle bouge à peine. Sans amortissement, l’amplitude finit par tout casser. L’amortissement ζ fixe le compromis entre réactivité et sécurité.',
+ vie:'Trouver son rythme naturel rend l’effort efficace ; forcer à contretemps épuise. Mais la passion sans amortissement (repos, recul) devient dangereuse : c’est le pont de Tacoma.',
+ maxime:'Vibre à ta fréquence, mais garde de l’amortissement.',
+ action:'Quel est ton amortissement : repos, recul, sommeil ? Est-il suffisant cette semaine ?',
+ liens:['poles','hooke','spirale'],sim:'resonance'},
+{id:'hooke',dom:'OSC',court:'Élasticité',nom:'Hooke, plasticité et flambement',f:'σ = E ε &nbsp;(σ &lt; σ<sub>e</sub>), &nbsp;F<sub>cr</sub> = π² E I / L<sub>f</sub>²',
+ phys:'Sous la limite élastique, la déformation est réversible. Au-delà, elle devient plastique et permanente, puis vient la rupture. Une colonne trop chargée flambe brusquement, sans signe avant-coureur.',
+ vie:'Un stress bien dosé fait grandir : c’est la surcompensation en musculation. Trop fort ou trop long, il laisse une déformation permanente. Sous une charge croissante, le flambement survient d’un coup : le burn-out.',
+ maxime:'Charge assez pour grandir, jamais assez pour casser.',
+ action:'Où en est ta charge cette semaine : élastique, plastique, ou proche du flambement ?',
+ liens:['impulsion','resonance'],sim:'hooke'},
+{id:'entropie',dom:'THM',court:'Entropie',nom:'Second principe',f:'ΔS = S<sub>éch</sub> + S<sub>créée</sub>, &nbsp;S<sub>créée</sub> ≥ 0',
+ phys:'Toute transformation réelle crée de l’entropie. Un système isolé évolue vers le désordre ; maintenir une structure ordonnée exige un flux d’énergie continu.',
+ vie:'Sans entretien, l’ordre se défait : le bureau, le corps, l’emploi du temps, les liens. Et plus tu as de choses à maintenir, plus le chaos gagne vite : avec la même énergie, dix engagements restent en ordre, cent partent en désordre. La discipline est un travail permanent contre l’entropie ; la simplicité réduit ce travail.',
+ maxime:'L’ordre n’est pas un état, c’est un travail.',
+ action:'Combien de choses essaies-tu de maintenir en même temps ? Laquelle pourrais-tu abandonner pour que le reste tienne ?',
+ liens:['dissipation','exergie','pointfixe'],sim:'entropie'},
+{id:'imaginaire',dom:'CPX',court:'Imaginaire',nom:'La partie imaginaire',f:'z = a + i b, &nbsp;i² = −1',
+ phys:'Les complexes sont nés chez Cardan et Bombelli pour résoudre des équations du 3ᵉ degré dont les solutions étaient réelles : il fallait passer par √−1 pour les atteindre. Et tout polynôme a ses racines dans ℂ.',
+ vie:'Imaginer, se projeter dans ce qui n’existe pas encore, est souvent le seul chemin vers un résultat bien concret. Un problème sans solution dans le cadre posé en a souvent une quand on élargit l’espace.',
+ maxime:'L’imaginaire est le détour qui mène au réel.',
+ action:'Quel problème bloqué pourrais-tu reformuler dans un espace plus large ?',
+ liens:['module','rotation'],sim:'cardan'},
+{id:'module',dom:'CPX',court:'Module',nom:'Module et argument',f:'z = r e<sup>iθ</sup>, &nbsp;r = |z|, &nbsp;θ = arg z',
+ phys:'Un complexe est une intensité et une direction. ℂ n’admet aucun ordre compatible avec ses opérations : on ne peut pas dire si 3 + i est plus grand que 1 + 3i.',
+ vie:'Une vie a une intensité et une orientation. Deux personnes peuvent avoir la même partie réelle, le visible, et des vies intérieures opposées. Se comparer, c’est tout projeter sur un axe et perdre presque tout.',
+ maxime:'On compare des projections, jamais des personnes.',
+ action:'À qui te compares-tu en ce moment, et sur quel axe unique ?',
+ liens:['imaginaire','referentiel','interf'],sim:'module'},
+{id:'rotation',dom:'CPX',court:'Rotation',nom:'Multiplier, c’est tourner',f:'z · r e<sup>iφ</sup> &nbsp;:&nbsp; |z| × r, &nbsp;arg z + φ &nbsp;;&nbsp; i⁴ = 1',
+ phys:'Multiplier par un complexe dilate et fait tourner. Multiplier par i, c’est un quart de tour ; i² = −1 est un demi-tour ; i⁴ = 1 ramène au départ.',
+ vie:'Une rencontre, un livre ou une épreuve ne te rend pas « plus » ou « moins » : il te fait changer de direction. Deux changements de perspective radicaux peuvent mener à l’opposé du départ. Quatre quarts de tour ramènent chez soi, mais on n’est plus le même voyageur.',
+ maxime:'Chaque rencontre est une rotation.',
+ action:'Quelle rencontre ou lecture récente t’a fait tourner, et de combien de degrés ?',
+ liens:['module','spirale','imaginaire'],sim:'rotation'},
+{id:'spirale',dom:'CPX',court:'Spirale',nom:'Euler, phaseurs et spirale',f:'z(t) = e<sup>(σ + iω)t</sup>, &nbsp;cos ωt = Re(e<sup>iωt</sup>)',
+ phys:'La partie imaginaire de l’exposant fait tourner, la partie réelle fait croître ou décroître. Une oscillation n’est que la projection d’une rotation uniforme.',
+ vie:'Les hauts et les bas sont parfois l’ombre d’un mouvement régulier : vu d’en haut, on tourne paisiblement. La différence entre routine et progression tient dans σ : un petit gain répété à chaque tour change le cercle en spirale ascendante.',
+ maxime:'Mêmes cycles, un cran plus haut à chaque tour.',
+ action:'Quel est ton σ du jour : le petit pourcentage que tu ajoutes à la routine ?',
+ liens:['poles','impulsion','resonance'],sim:'spirale'},
+{id:'interf',dom:'CPX',court:'Phases',nom:'Interférences de phase',f:'|z<sub>1</sub> + z<sub>2</sub>|² = r<sub>1</sub>² + r<sub>2</sub>² + 2 r<sub>1</sub> r<sub>2</sub> cos Δφ',
+ phys:'Additionner des complexes, c’est additionner des vecteurs. En phase, les amplitudes s’ajoutent ; en opposition, elles s’annulent.',
+ vie:'Dans une équipe, un couple ou soi-même, ce n’est pas l’intensité des efforts qui compte mais leur alignement. Des aspirations contradictoires produisent beaucoup d’énergie et un résultat nul.',
+ maxime:'Aligne les phases avant d’augmenter l’amplitude.',
+ action:'Quels deux objectifs se contredisent chez toi ? Comment les mettre en phase ?',
+ liens:['travail','module'],sim:'interf'},
+{id:'frottement',dom:'RES',court:'Démarrage',nom:'Frottement statique et dynamique',f:'F<sub>démarrage</sub> = μ<sub>s</sub> N &nbsp;&gt;&nbsp; F<sub>glissement</sub> = μ<sub>d</sub> N',
+ phys:'Un objet immobile résiste davantage qu’un objet déjà en mouvement : le coefficient statique dépasse le coefficient dynamique. Une fois le seuil franchi, l’effort nécessaire chute.',
+ vie:'Commencer coûte plus cher que continuer. La première séance, la première page, le premier mail sont les plus durs. Une fois que ça glisse, tu peux relâcher un peu l’effort sans t’arrêter ; mais si tu t’arrêtes, il faudra repayer le prix du démarrage.',
+ maxime:'Le plus dur est de quitter l’immobilité ; ensuite, ça glisse.',
+ action:'Quelle tâche repousses-tu ? Fais seulement les deux premières minutes, pour franchir le seuil statique.',
+ liens:['inertie','activation','tec'],sim:'frottement'},
+{id:'fatigue',dom:'RES',court:'Fatigue',nom:'Fatigue des matériaux (Wöhler)',f:'σ<sub>a</sub> = σ′<sub>f</sub> (2N)<sup>b</sup>, &nbsp;σ<sub>a</sub> &lt; σ<sub>D</sub> ⇒ N → ∞',
+ phys:'Une pièce peut rompre sous des charges toutes inférieures à sa limite élastique, simplement parce qu’elles se répètent. Sous la limite d’endurance σ<sub>D</sub>, elle encaisse un nombre illimité de cycles. Une déformation plastique maîtrisée durcit le métal : c’est l’écrouissage.',
+ vie:'Les petits stress chroniques cassent autant que les gros chocs. Sous ta limite d’endurance, tu peux encaisser indéfiniment, et une épreuve qui t’a déformé sans te rompre élève ton seuil. Connaître sa limite d’endurance, c’est savoir ce qu’on peut répéter chaque jour.',
+ maxime:'Ce n’est pas la charge qui casse, c’est sa répétition au-dessus du seuil.',
+ action:'Quel petit stress répètes-tu chaque jour au-dessus de ta limite d’endurance ?',
+ liens:['hooke','dissipation','securite'],sim:'fatigue'},
+{id:'tunnel',dom:'RES',court:'Effet tunnel',nom:'Effet tunnel',f:'T ≈ e<sup>−2κa</sup>, &nbsp;κ ∝ √(V − E) &nbsp;;&nbsp; après chaque passage : V ← V − λ (V − E)',
+ phys:'En mécanique quantique, une particule peut traverser une barrière plus haute que son énergie. La probabilité décroît exponentiellement avec l’épaisseur a, et seulement en racine avec la hauteur. Règle ajoutée, celle de l’exposition progressive : chaque traversée réussie abaisse la barrière d’une fraction λ de sa hauteur au-dessus de ton énergie.',
+ vie:'Beaucoup de peurs sont hautes mais fines : on les traverse plus facilement qu’on ne les surmonte. Réduire l’épaisseur (une étape plus courte, un premier pas plus petit) compte bien plus que réduire la hauteur. Et chaque traversée rabote la peur : la première fois est la plus dure, la dixième n’a plus grand-chose d’un mur.',
+ maxime:'Une peur haute mais fine se traverse.',
+ action:'Quelle peur pourrais-tu traverser en réduisant l’étape à quelques minutes ?',
+ liens:['puits','activation','securite'],sim:'tunnel'},
+{id:'kalman',dom:'APP',court:'Kalman',nom:'Filtre de Kalman',f:'x̂ = x̂<sup>−</sup> + K (z − H x̂<sup>−</sup>)',
+ phys:'L’estimation fusionne une prédiction et une mesure. L’innovation z − H x̂<sup>−</sup>, l’écart entre ce qu’on prévoyait et ce qu’on observe, est l’information qui corrige l’état. Le gain K dose la confiance entre le modèle et la mesure.',
+ vie:'Une erreur n’est pas un échec, c’est l’innovation : l’information qui manquait. Avec un gain trop faible, tu ignores la réalité, c’est l’ego. Avec un gain trop fort, chaque critique te fait changer d’avis, c’est l’instabilité.',
+ maxime:'L’écart entre l’attendu et le réel est la seule information nouvelle.',
+ action:'Quelle prédiction a été démentie récemment ? Qu’est-ce que cet écart t’apprend ?',
+ liens:['pid','biais','newton'],sim:'kalman'},
+{id:'newton',dom:'APP',court:'Newton-Raphson',nom:'Méthode de Newton-Raphson',f:'x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) / f′(x<sub>n</sub>)',
+ phys:'Chaque essai raté, où f(x<sub>n</sub>) ≠ 0, indique précisément où aller ensuite. Près de la solution, la convergence est quadratique : le nombre de bonnes décimales double à chaque tour. Avec une mauvaise pente ou un mauvais départ, l’itération diverge.',
+ vie:'Tester, échouer, corriger : chaque échec mesure l’écart, et sa pente indique la direction. Plus tu approches, plus tu progresses vite. Mais un retour de mauvaise qualité, ou un point de départ absurde, te fait tourner en rond.',
+ maxime:'Chaque échec mesuré indique le prochain essai.',
+ action:'Quel essai lancer aujourd’hui, et comment mesureras-tu l’écart ?',
+ liens:['gradient','kalman','tcm'],sim:'newton'},
+{id:'biais',dom:'APP',court:'Biais & bruit',nom:'Biais et bruit',f:'σ<sub>moyenne</sub> = σ / √N, &nbsp;biais inchangé',
+ phys:'Répéter une mesure N fois réduit l’erreur aléatoire en 1/√N, mais ne corrige jamais une erreur systématique. Seul un changement de méthode, ou un étalonnage, supprime le biais.',
+ vie:'Si tu échoues toujours de la même manière, réessayer ne suffit pas : il faut changer de méthode, pas seulement d’essai. La répétition affine ce qui est juste ; elle consolide aussi ce qui est faux.',
+ maxime:'La répétition réduit le bruit, jamais le biais.',
+ action:'Quel échec se répète à l’identique ? Quelle méthode changer plutôt que réessayer ?',
+ liens:['kalman','newton','interf'],sim:'biais'},
+{id:'tcm',dom:'APP',court:'Corrections',nom:'Corrections de trajectoire',f:'Δv ≈ δ / t<sub>restant</sub>',
+ phys:'Aucune mission ne part sur la trajectoire parfaite. On mesure l’écart et on corrige en cours de route (TCM). Plus la correction est tardive, plus elle coûte : le Δv nécessaire croît comme l’inverse du temps restant.',
+ vie:'Corrige tôt et souvent, par petites touches. Une erreur repérée au début coûte un ajustement ; ignorée jusqu’à la fin, elle exige un virage brutal, ou devient impossible à rattraper.',
+ maxime:'Une petite correction tôt vaut un grand virage tard.',
+ action:'Quel petit écart observes-tu déjà ? Corrige-le cette semaine plutôt qu’en fin de parcours.',
+ liens:['newton','dpdt','visviva'],sim:'tcm'},
+{id:'pointfixe',dom:'APP',court:'Point fixe',nom:'Suite récurrente et point fixe',f:'x<sub>n+1</sub> = g(x<sub>n</sub>), &nbsp;|g′(x*)| &lt; 1 ⇒ x<sub>n</sub> → x*',
+ phys:'Une suite récurrente applique la même règle à chaque étape. Elle converge vers un point fixe x* = g(x*) si |g′(x*)| &lt; 1 : chaque itération réduit l’écart, c’est une contraction. Si g′ est négatif, elle approche en zigzag ; si |g′| &gt; 1, elle s’éloigne. Pour la suite logistique x<sub>n+1</sub> = r x<sub>n</sub>(1 − x<sub>n</sub>), augmenter r mène d’un équilibre à des cycles (doublements de période), puis au chaos.',
+ vie:'Demain = g(aujourd’hui) : ta routine est une règle appliquée chaque jour. Si chaque journée réduit un peu l’écart, tu converges vers ton point fixe, ton équilibre. Des corrections excessives font osciller, c’est le régime yo-yo. Poussée trop loin, une règle devient chaotique : l’imprévisibilité naît de la règle elle-même, pas du hasard.',
+ maxime:'Une règle qui réduit l’écart chaque jour mène à l’équilibre.',
+ action:'Quelle est ta règle quotidienne g ? Réduit-elle l’écart, ou te fait-elle osciller ?',
+ liens:['newton','resonance','spirale'],sim:'pointfixe'},
+{id:'adv1',dom:'ADV',court:'Extinction',nom:'L’extinction de la peur',f:'V<sub>n+1</sub> = V<sub>n</sub> − α V<sub>n</sub>',
+ phys:'',
+ vie:'',
+ maxime:'Une peur qu’on affronte sans qu’il arrive rien perd sa force à chaque fois.',
+ action:'',
+ liens:[],sim:'adv1'},
+{id:'adv2',dom:'ADV',court:'Marche biaisée',nom:'La marche aléatoire biaisée',f:'x<sub>n+1</sub> = x<sub>n</sub> + μ + σ ε<sub>n</sub>',
+ phys:'',
+ vie:'',
+ maxime:'À court terme, le hasard domine ; à long terme, c’est ta direction.',
+ action:'',
+ liens:[],sim:'adv2'},
+{id:'adv4',dom:'ADV',court:'Incertitude',nom:'L’entropie de Shannon',f:'H = −Σ p<sub>i</sub> log p<sub>i</sub>',
+ phys:'',
+ vie:'',
+ maxime:'Chaque essai réduit l’incertitude, même quand il échoue.',
+ action:'',
+ liens:[],sim:'adv4'},
+{id:'adv5',dom:'ADV',court:'Souffrance & récompense',nom:'Souffrance et récompense',f:'ressenti(t) = a(t) − b(t)',
+ phys:'',
+ vie:'',
+ maxime:'Toute récompense laisse un manque, toute souffrance laisse un soulagement.',
+ action:'',
+ liens:[],sim:'adv5'},
+{id:'adv6',dom:'ADV',court:'Immunité',nom:'L’immunité',f:'A<sub>n+1</sub> = A<sub>n</sub> + k · exposition',
+ phys:'',
+ vie:'',
+ maxime:'Un petit choc aujourd’hui t’immunise contre un grand demain.',
+ action:'',
+ liens:[],sim:'adv6'},
+{id:'adv7',dom:'ADV',court:'Écrouissage',nom:'L’écrouissage',f:'σ<sub>e, n+1</sub> = σ<sub>e, n</sub> + h · ε<sub>p</sub>',
+ phys:'',
+ vie:'',
+ maxime:'Chaque pli maîtrisé élève ton seuil.',
+ action:'',
+ liens:[],sim:'adv7'},
+{id:'yin1',dom:'YIN',court:'Yin et yang',nom:'Yin et yang : le germe du contraire',f:'z = e<sup>iθ</sup> &nbsp;⇒&nbsp; z̄ = e<sup>−iθ</sup>, &nbsp;z · z̄ = 1',
+ phys:'',
+ vie:'',
+ maxime:'Chaque extrême contient le germe de son contraire.',
+ action:'',
+ liens:[],sim:'yin1'},
+{id:'flo2',dom:'FLO',court:'Direction',nom:'La direction et le sens',f:'<b>v</b> = ‖<b>v</b>‖ <b>u</b>, &nbsp;‖<b>u</b>‖ = 1',
+ phys:'',
+ vie:'',
+ maxime:'Un vecteur a besoin d’une direction vers laquelle pointer, sinon il diverge.',
+ action:'',
+ liens:[],sim:'flo2'},
+{id:'flo3',dom:'FLO',court:'Asservi',nom:'L’humain comme système asservi',f:'ÿ + 2ζω ẏ + ω² y = ω² y<sub>c</sub> &nbsp;⇒&nbsp; y(t) → y<sub>c</sub>',
+ phys:'',
+ vie:'',
+ maxime:'Avec une consigne bien définie, la réponse converge, malgré les dépassements et les oscillations.',
+ action:'',
+ liens:[],sim:'flo3'},
+{id:'flo4',dom:'FLO',court:'Erreur',nom:'L’erreur comme moteur de progression',f:'X<sub>n+1</sub> = X<sub>n</sub> + ΔX<sub>n</sub>, &nbsp;ΔX<sub>n</sub> = k e<sub>n</sub>',
+ phys:'',
+ vie:'',
+ maxime:'L’erreur n’est pas un échec : c’est elle qui permet d’accéder au rang supérieur.',
+ action:'',
+ liens:[],sim:'flo4'},
+{id:'flo5',dom:'FLO',court:'Inconnues',nom:'La vie comme fonction à plusieurs inconnues',f:'f(x<sub>1</sub>, …, x<sub>p</sub> ; y<sub>1</sub>, …, y<sub>q</sub>) : trouver les y<sub>i</sub>',
+ phys:'',
+ vie:'',
+ maxime:'Les variables connues sont acquises ; les inconnues demandent effort, temps et courage.',
+ action:'',
+ liens:[],sim:'flo5'},
+{id:'flo7',dom:'FLO',court:'Danger',nom:'Le danger et le sentiment d’être vivant',f:'ressenti = x − x̄, &nbsp;dx̄/dt = (x − x̄) / τ',
+ phys:'',
+ vie:'',
+ maxime:'On ne se sent jamais aussi vivant qu’en remontant de très bas.',
+ action:'',
+ liens:[],sim:'flo7'},
+{id:'flo8',dom:'FLO',court:'Antifragilité',nom:'L’effort, la reconstruction et l’antifragilité',f:'C<sub>n+1</sub> = C<sub>n</sub> + α s<sub>n</sub> − β s<sub>n</sub>²',
+ phys:'',
+ vie:'',
+ maxime:'Ce qui t’endommage sans te détruire te reconstruit plus fort.',
+ action:'',
+ liens:[],sim:'flo8'},
+{id:'flo9',dom:'FLO',court:'Diviser',nom:'Diviser pour régner',f:'P(mur H) = e<sup>−H/E</sup> &nbsp;≪&nbsp; P(marche H/k) = e<sup>−H/(kE)</sup>',
+ phys:'',
+ vie:'',
+ maxime:'Le château à conquérir n’est d’abord qu’un premier rempart à franchir.',
+ action:'',
+ liens:[],sim:'flo9'},
+{id:'flo10',dom:'FLO',court:'Énergie',nom:'L’humain comme système thermodynamique',f:'E<sub>source</sub> + Σ e<sub>i</sub> = ∫ inputs dt',
+ phys:'',
+ vie:'',
+ maxime:'Tes actions ne dépensent que l’énergie que tu as d’abord produite.',
+ action:'',
+ liens:[],sim:'flo10'}
+];
+const BY={}; LAWS.forEach((l,i)=>{l.i=i;BY[l.id]=l;l.code=l.dom+'-'+String(LAWS.filter((m,j)=>m.dom===l.dom&&j<=i).length).padStart(2,'0')});
+const domName=id=>DOMS.find(d=>d.id===id).nom;
+
+/* ---------- stockage ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+
+/* ---------- moteur de simulation ---------- */
+const C={};function readColors(){const cs=getComputedStyle(document.documentElement);['fg','muted','dim','line','line2','amber','cyan','good','bad','panel','bg','panel2'].forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+const MONO='"IBM Plex Mono",ui-monospace,monospace';
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches),MINDT=(COARSE||innerWidth<700)?1/30:1/60;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fnum(v,d=2){if(!isFinite(v))return '∞';return v.toFixed(d).replace('.',',').replace('-','−')}
+function niceStep(x){const e=Math.pow(10,Math.floor(Math.log10(x)));const f=x/e;return(f<1.5?1:f<3?2:f<7?5:10)*e}
+function ticks(r,n){const st=niceStep((r[1]-r[0])/n);const o=[];for(let v=Math.ceil(r[0]/st-1e-9)*st;v<=r[1]+1e-9;v+=st)o.push(+v.toFixed(8));return o}
+function box(W,H,l=46,r=14,t=12,b=28){return{x:l,y:t,w:Math.max(10,W-l-r),h:Math.max(10,H-t-b)}}
+const sx=(b,xr,x)=>b.x+(x-xr[0])/(xr[1]-xr[0])*b.w, sy=(b,yr,y)=>b.y+b.h-(y-yr[0])/(yr[1]-yr[0])*b.h;
+function txt(ctx,t,x,y,col,al='left',bl='middle',size=11,font){ctx.save();ctx.font=(font||`500 ${size}px ${MONO}`);ctx.fillStyle=col;ctx.textAlign=al;ctx.textBaseline=bl;ctx.fillText(t,x,y);ctx.restore()}
+function axes(ctx,b,xr,yr,o={}){ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1;
+ const xt=o.xt||ticks(xr,5),yt=o.yt||ticks(yr,4);
+ xt.forEach(v=>{const X=Math.round(sx(b,xr,v))+.5;ctx.beginPath();ctx.moveTo(X,b.y);ctx.lineTo(X,b.y+b.h);ctx.stroke();txt(ctx,fnum(v,v%1?1:0),X,b.y+b.h+6,C.muted,'center','top',10)});
+ yt.forEach(v=>{const Y=Math.round(sy(b,yr,v))+.5;ctx.beginPath();ctx.moveTo(b.x,Y);ctx.lineTo(b.x+b.w,Y);ctx.stroke();txt(ctx,fnum(v,v%1?1:0),b.x-6,Y,C.muted,'right','middle',10)});
+ ctx.strokeStyle=C.line2;ctx.strokeRect(b.x+.5,b.y+.5,b.w,b.h);
+ if(o.xl)txt(ctx,o.xl,b.x+b.w-6,b.y+b.h-8,C.dim,'right','bottom',10);
+ if(o.yl)txt(ctx,o.yl,b.x+6,b.y+6,C.dim,'left','top',10);ctx.restore()}
+function curve(ctx,b,xr,yr,f,col,w=2,dash,dom,n=260){ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.strokeStyle=col;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();const d=dom||xr;let pen=false;
+ for(let i=0;i<=n;i++){const x=d[0]+(d[1]-d[0])*i/n;const y=f(x);if(!isFinite(y)){pen=false;continue}const X=sx(b,xr,x),Y=Math.max(-1e4,Math.min(1e4,sy(b,yr,y)));pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y);pen=true}ctx.stroke();ctx.restore()}
+function dot(ctx,x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function arrow(ctx,x0,y0,x1,y1,col,w=2.5,hd=9,dash){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);
+ ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*Math.min(hd,L)*.6,y1-Math.sin(a)*Math.min(hd,L)*.6);ctx.stroke();ctx.setLineDash([]);
+ if(L>2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-hd*Math.cos(a-.42),y1-hd*Math.sin(a-.42));ctx.lineTo(x1-hd*Math.cos(a+.42),y1-hd*Math.sin(a+.42));ctx.closePath();ctx.fill()}ctx.restore()}
+function line(ctx,x0,y0,x1,y1,col,w=1,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore()}
+function alpha(col,a){ctx0.fillStyle=col;const c=ctx0.fillStyle;if(c[0]==='#'){const n=parseInt(c.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}return c}
+const ctx0=document.createElement('canvas').getContext('2d');
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())}
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+function poly(ctx,b,xr,yr,pts,col,w){ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();pts.forEach((p,i)=>{const X=sx(b,xr,p[0]),Y=sy(b,yr,p[1]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();ctx.restore()}
+
+function mountSim(host,law){if(curSim){curSim.stop();curSim=null}host.innerHTML='';const def=SIMS[law.sim];
+ let abtn=null;const stat=null;
+ if(!def||def.html){if(abtn)abtn.hidden=true;if(def&&def.html)host.innerHTML=def.html;return}
+ const wrap=document.createElement('div');wrap.className='sim';host.appendChild(wrap);
+ const cv=document.createElement('canvas');wrap.appendChild(cv);const ctx=cv.getContext('2d');
+ const det=document.createElement('details');det.className='tune';const hasS=def.sliders&&def.sliders.length;det.innerHTML=`<summary>Détails</summary><div class="tunebar"><button type="button" class="autobtn" id="autobtn" aria-pressed="true">Démo auto</button></div>`;wrap.appendChild(det);abtn=det.querySelector('#autobtn');
+ const v={},st={t:0},inputs={};
+ if(def.sliders&&def.sliders.length){const cs=document.createElement('div');cs.className='ctrls';det.appendChild(cs);
+  def.sliders.forEach(s=>{v[s.id]=s.val;const id=`s-${law.id}-${s.id}`;const d=document.createElement('div');d.className='ctl';
+   d.innerHTML=`<label for="${id}"><span>${s.label}</span><output>${s.f?s.f(s.val):s.val}</output></label><input type="range" id="${id}" min="${s.min}" max="${s.max}" step="${s.step||0.01}" value="${s.val}">`;
+   const inp=d.querySelector('input'),out=d.querySelector('output');inputs[s.id]={inp,out,s};
+   inp.addEventListener('input',()=>{v[s.id]=parseFloat(inp.value);out.textContent=s.f?s.f(v[s.id]):v[s.id];if(def.change)def.change(v,st);render()});cs.appendChild(d)})}
+ if(def.buttons){const bs=document.createElement('div');bs.className='simbtns';det.appendChild(bs);
+  def.buttons.forEach(bd=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent=bd.label;b.onclick=()=>{bd.fn(v,st);render()};bs.appendChild(b)})}
+ const ro_=document.createElement('div');ro_.className='readout';det.appendChild(ro_);
+ let W=0,H=def.h||260,dpr=1,lastRead='',lastReadT=0;
+ function size(){dpr=Math.min(COARSE?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth||600;const top=cv.getBoundingClientRect().top+window.scrollY,pg=(document.querySelector('nav.pager')||{offsetHeight:60}).offsetHeight;H=Math.round(Math.max(def.h||260,Math.min(1100,window.innerHeight-top-pg-46)));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';if(def.resize)def.resize(W,H,v,st)}
+ function render(){if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);def.draw(ctx,W,H,v,st);
+  const now=performance.now();if(def.read&&(now-lastReadT>180||!lastRead)){lastReadT=now;const r=def.read(v,st);if(r!==lastRead){ro_.innerHTML=r;lastRead=r}}}
+ if(def.init)def.init(v,st);
+ if(def.pointer){cv.style.touchAction='none';cv.style.cursor='crosshair';let drag=false;
+  const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=at(e);def.pointer(x,y,W,H,v,st);render()});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=at(e);def.pointer(x,y,W,H,v,st);render()});
+  const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+
+ /* démo automatique : balaie les curseurs quand personne ne touche */
+ const autoList=(def.sliders||[]);const canAuto=!!def.auto||autoList.length>0;
+ let autoOn=canAuto&&!reduce,pauseUntil=0,seg={i:0,t:0,base:null},lastStat='';
+ function setVal(id,x){const o=inputs[id];if(!o)return;const s=o.s;x=Math.min(s.max,Math.max(s.min,x));v[id]=x;o.inp.value=x;o.out.textContent=s.f?s.f(x):x;if(def.change)def.change(v,st)}
+ const api={set:setVal,press:i=>{def.buttons[i].fn(v,st)}};
+ const hold=()=>{pauseUntil=performance.now()+8000;seg.t=0;seg.base=null};
+ ['pointerdown','input','keydown'].forEach(ev=>wrap.addEventListener(ev,e=>{if(!e.isTrusted)return;const tg=e.target;if(ev==='input'||(tg.closest&&tg.closest('input,button'))||(def.pointer&&tg===cv))hold()},true));
+ function autoStep(dt){if(def.auto){def.auto(dt,v,st,api);return}
+  const s=autoList[seg.i%autoList.length];if(seg.base==null)seg.base=v[s.id];seg.t+=dt;const DUR=7,u=Math.min(1,seg.t/DUR),ue=.5-.5*Math.cos(Math.PI*u),w=Math.sin(2*Math.PI*ue),b0=seg.base;
+  setVal(s.id,w>=0?b0+w*(s.max-b0):b0+w*(b0-s.min));if(u>=1){setVal(s.id,b0);seg.i++;seg.t=0;seg.base=null}}
+ function status(active){const t=!autoOn?'':active?' · démo auto':' · à toi de jouer';if(t!==lastStat&&stat){stat.textContent='Simulateur'+t;lastStat=t}}
+ if(abtn){abtn.hidden=!canAuto;abtn.setAttribute('aria-pressed',autoOn);abtn.onclick=()=>{autoOn=!autoOn;store.set('mdv-auto',autoOn);abtn.setAttribute('aria-pressed',autoOn);pauseUntil=0;seg.t=0;seg.base=null;status(autoOn)}}
+ let visible=true;const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting});io.observe(cv);
+ let raf=0,last=0,acc=0;const runAnim=def.anim&&!reduce;
+ function loop(ts){raf=requestAnimationFrame(loop);if(!last){last=ts;return}let dt=(ts-last)/1000;if(dt<MINDT-.004)return;last=ts;dt=Math.min(.06,dt);if(!visible||document.hidden)return;
+  const active=autoOn&&performance.now()>pauseUntil;status(active);if(active)autoStep(dt);
+  if(runAnim){st.t+=dt;if(def.step)def.step(dt,v,st);render()}else if(active){acc+=dt;if(acc>=1/30-.004){acc=0;render()}}}
+ const ro=new ResizeObserver(()=>{size();render()});ro.observe(cv);const onWin=()=>{size();render()};window.addEventListener('resize',onWin);size();render();
+ if(def.anim&&reduce){st.t=def.restT||3;if(def.step)for(let i=0;i<120;i++)def.step(1/60,v,st);render()}
+ if(runAnim||canAuto)raf=requestAnimationFrame(loop);
+ curSim={stop(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();window.removeEventListener('resize',onWin)}}}
+
+/* ---------- simulateurs ---------- */
+const SIMS={
+inertie:{h:260,anim:true,restT:3,auto(){},
+ init(v,st){st.tt=0;st.p=[0,-.25];st.v=[.3,0];st.tr=[[0,-.25]];st.f0=null},
+ step(dt,v,st){st.tt+=dt;const on=st.tt>.9&&st.tt<1.7;if(on){if(!st.f0)st.f0=[st.p[0],st.p[1]];st.v[1]+=.24*dt}
+  st.p[0]+=st.v[0]*dt;st.p[1]+=st.v[1]*dt;st.tr.push([st.p[0],st.p[1]]);if(st.p[0]>1.03||st.p[1]>.55)this.init(v,st)},
+ draw(ctx,W,H,v,st){const X=x=>24+x*(W-48),Y=y=>H/2-y*(H-40);
+  if(st.f0){line(ctx,X(st.f0[0]),Y(st.f0[1]),X(1),Y(st.f0[1]),C.dim,1.2,[5,5]);txt(ctx,'cap initial',X(1)-4,Y(st.f0[1])+14,C.dim,'right')}
+  ctx.save();ctx.strokeStyle=alpha(C.fg,.35);ctx.lineWidth=1.5;ctx.beginPath();st.tr.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.restore();
+  const bx=X(st.p[0]),by=Y(st.p[1]),R=11;if(st.tt>.9&&st.tt<1.7){arrow(ctx,bx,by-R-2,bx,by-R-48,C.amber,3.5,11);txt(ctx,'F',bx+10,by-R-30,C.amber,'left','middle',13)}dot(ctx,bx,by,R,C.fg)},
+ read(){return 'sans force, la boule file droit ; une force la fait tourner, puis elle garde son nouveau cap'}},
+
+trajectoire:{h:230,anim:true,restT:2,sliders:[{id:'F',label:'Effort F',min:.2,max:2,step:.05,val:1,f:v=>fnum(v,2)},{id:'m',label:'Masse à déplacer m (engagements, inertie)',min:1,max:5,step:.1,val:3,f:v=>fnum(v,1)}],
+ init(v,st){st.tt=0;st.wait=0},
+ step(dt,v,st){if(st.wait>0){st.wait-=dt;if(st.wait<=0)st.tt=0;return}st.tt+=dt;if(.5*v.F*st.tt*st.tt*.35>=1)st.wait=1.4},
+ draw(ctx,W,H,v,st){const x0=30,x1=W-24,t=st.tt;line(ctx,x1,14,x1,H-14,C.good,1.5,[5,4]);
+  [[1,H*.32,C.cyan],[v.m,H*.72,C.amber]].forEach(([m,y,col])=>{const d=Math.min(1,.5*(v.F/m)*t*t*.35),w=22*Math.sqrt(m),h=16*Math.sqrt(m),X=x0+d*(x1-x0-w);
+   line(ctx,14,y+h/2,x1,y+h/2,C.line2,2);ctx.fillStyle=col;ctx.fillRect(X,y-h/2,w,h)})},
+ read(v){return `même effort F, accélération a = F / m : la masse 1 avance <b>${fnum(v.m,1)} ×</b> plus vite que la masse ${fnum(v.m,1)} · pour accélérer, pousse plus fort ou porte moins lourd`}},
+
+ref:{h:260,anim:true,restT:2.4,sliders:[{id:'O',label:'Vitesse de rotation de ton référentiel Ω',min:0,max:1.5,step:.05,val:.6,f:v=>fnum(v,2)+' rad/s'}],
+ draw(ctx,W,H,v,st){const P=4,s=(st.t%(P+1));const tau=Math.min(P,s);const half=W/2;
+  const p=t=>[-0.9+1.8*t/P,0.32];
+  [0,1].forEach(k=>{const cx=half*k+half/2,cy=H/2+8,R=Math.min(half,H)/2-22;
+   ctx.save();ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+   const rot=k===0?v.O*tau:0;for(let i=0;i<6;i++){const a=rot+i*Math.PI/3;line(ctx,cx,cy,cx+R*Math.cos(a),cy-R*Math.sin(a),C.line2)}ctx.restore();
+   txt(ctx,k===0?'VU DE L’EXTÉRIEUR (galiléen)':'VU DE L’INTÉRIEUR (tournant)',cx,14,k?C.amber:C.cyan,'center','middle',10);
+   ctx.save();ctx.strokeStyle=k?C.amber:C.cyan;ctx.lineWidth=2;ctx.beginPath();
+   for(let i=0;i<=60;i++){const t=tau*i/60;let[x,y]=p(t);if(k){const a=-v.O*t;[x,y]=[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]}const X=cx+x*R,Y=cy-y*R;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke();ctx.restore();
+   let[x,y]=p(tau);if(k){const a=-v.O*tau;[x,y]=[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]}dot(ctx,cx+x*R,cy-y*R,5,k?C.amber:C.cyan)});
+  line(ctx,half,24,half,H-10,C.line2)},
+ read(v){return v.O<0.05?'Ω ≈ 0 : les deux récits coïncident, aucune force fictive.':`Même mouvement, deux récits. À droite, une « force » de Coriolis semble dévier la balle, alors qu’à gauche elle file droit. <b>La force vient du point de vue.</b>`}},
+
+sigmaW:{h:240,anim:true,restT:3,sliders:[{id:'a',label:'Entraînement (moteur)',min:0,max:5,step:.5,val:3,f:v=>'+'+fnum(v,1)},{id:'b',label:'Étude / travail profond (moteur)',min:0,max:5,step:.5,val:2,f:v=>'+'+fnum(v,1)},{id:'c',label:'Dette de sommeil (résistant)',min:0,max:5,step:.5,val:2,f:v=>'−'+fnum(v,1)},{id:'d',label:'Écrans tard (résistant)',min:0,max:5,step:.5,val:2,f:v=>'−'+fnum(v,1)},{id:'e',label:'Stress non géré (résistant)',min:0,max:5,step:.5,val:1,f:v=>'−'+fnum(v,1)}],
+ init(v,st){st.x=0},step(dt,v,st){const n=v.a+v.b-v.c-v.d-v.e;st.x+=n*.09*dt;if(Math.abs(st.x)>1)st.x=0},
+ draw(ctx,W,H,v,st){const cy=H*.5,X=W/2+st.x*W*.14,k=11,mo=v.a+v.b,re=v.c+v.d+v.e,n=mo-re;line(ctx,10,cy+30,W-10,cy+30,C.line2,2);
+  if(mo>0)arrow(ctx,X-24-mo*k,cy,X-24,cy,C.good,5,12);if(re>0)arrow(ctx,X+24+re*k,cy,X+24,cy,C.bad,5,12);
+  ctx.fillStyle=C.fg;ctx.fillRect(X-20,cy-26,40,52);txt(ctx,`net ${n>0?'+':''}${fnum(n,1)}`,X,cy-42,C.amber,'center')},
+ read(v){const n=v.a+v.b-v.c-v.d-v.e;return `ΣW = ΔE<sub>c</sub> = <b>${n>0?'+':''}${fnum(n,1)}</b> → ${n>.01?'<span class="ok">tu accélères</span>':n<-.01?'<span class="ko">tu recules malgré tes efforts</span>':'les efforts s’annulent'}`}},
+
+travail:{h:260,sliders:[{id:'th',label:'Angle θ entre effort et direction',min:0,max:180,step:1,val:35,f:v=>v.toFixed(0)+'°'},{id:'F',label:'Intensité de l’effort F',min:1,max:5,step:.1,val:3.5,f:v=>fnum(v,1)}],
+ draw(ctx,W,H,v){const ox=W/2,oy=H*.66,s=Math.min((W/2-30)/5,(H*.58)/5),a=v.th*Math.PI/180,fx=ox+v.F*s*Math.cos(a),fy=oy-v.F*s*Math.sin(a);
+  arrow(ctx,ox,oy,Math.min(W-24,ox+4.6*s),oy,C.cyan,2.5);line(ctx,ox,oy,fx,oy,Math.cos(a)>=0?C.good:C.bad,6);arrow(ctx,ox,oy,fx,fy,C.amber,3);txt(ctx,'θ',ox+30*Math.cos(a/2),oy-30*Math.sin(a/2),C.muted,'center','middle',12)},
+ read(v){const c=Math.cos(v.th*Math.PI/180),W=v.F*c;return `W = F d cos θ = <b>${fnum(W,2)}</b> (d = 1) · part utile <b>${fnum(c*100,0)} %</b> · ${Math.abs(v.th-90)<2?'<span class="ko">effort perpendiculaire : il courbe la trajectoire sans faire avancer</span>':c<0?'<span class="ko">l’effort travaille contre toi</span>':c>0.95?'<span class="ok">effort aligné</span>':'une part de l’effort est perdue en direction'}`}},
+
+puits:{h:270,anim:true,restT:3,auto(){},
+ Ep(x,B){const wL=1/(1+Math.exp((x-0.4)/0.12)),a=x<-1?1.6:0.35;return wL*a*(x+1)**2+(1-wL)*(-0.25-0.15*(x-0.4))+B*Math.exp(-((x-0.4)**2)/0.05)},
+ init(v,st){st.E=.62;st.c=0;st.B=1.1;st.x=-1;st.vx=Math.sqrt(Math.max(0,2*(st.E-this.Ep(-1,st.B))));st.gone=0;st.al=0},
+ step(dt,v,st){const sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};st.c+=dt;st.al=Math.min(1,st.al+dt*2);
+  if(st.gone){st.gone+=dt;st.B=.2+.9*sm((st.gone-1)/1.5);if(st.gone>2.7)this.init(v,st);return}
+  st.B=1.1-.9*sm(st.c/8);const n=10,h=dt*1.6/n;for(let i=0;i<n;i++){const g=(this.Ep(st.x+1e-3,st.B)-this.Ep(st.x-1e-3,st.B))/2e-3;st.vx-=g*h;st.x+=st.vx*h;const k=Math.max(0,st.E-this.Ep(st.x,st.B)),sp=Math.sqrt(2*k);st.vx=(st.vx>=0?1:-1)*sp;if(sp<1e-3)st.vx=-g>0?1e-3:-1e-3;if(st.x<-2.1){st.x=-2.1;st.vx=Math.abs(st.vx)}if(st.x>2.3){st.gone=1e-6;break}}},
+ draw(ctx,W,H,v,st){const b=box(W,H,14,14,14,14),xr=[-2.1,2.2],yr=[-0.7,1.8];curve(ctx,b,xr,yr,x=>this.Ep(x,st.B),C.fg,2.5,null,null,200);
+  if(!st.gone){ctx.save();ctx.globalAlpha=st.al;dot(ctx,sx(b,xr,st.x),sy(b,yr,this.Ep(st.x,st.B))-7,7,C.amber);ctx.restore()}},
+ read(v,st){return st.gone?'<span class="ok">la barrière est passée sous ton énergie : la bille sort du puits</span>':'la barrière baisse peu à peu ; tant qu’elle reste au-dessus de ton énergie, la bille oscille dans le puits'}},
+
+dissip:{h:260,anim:true,restT:6,sliders:[{id:'k',label:'Frottements : la fuite par jour',min:.002,max:.03,step:.001,val:.01,f:v=>fnum(v*100,1)+' %'},{id:'u',label:'Entretien quotidien : le robinet',min:0,max:1,step:.05,val:.5,f:v=>fnum(v,2)}],
+ init(v,st){st.L=60},
+ step(dt,v,st){const d=dt*40;st.L+=(v.u-v.k*st.L)*d;st.L=Math.max(0,Math.min(100,st.L))},
+ draw(ctx,W,H,v,st){const tw=Math.min(160,W*.4),th=H-70,tx=W/2-tw/2,ty=40,off=-(st.t||0)*60,px=tx+tw*.3,wy=ty+th*(1-st.L/100);
+  if(v.u>0){ctx.save();ctx.strokeStyle=C.cyan;ctx.lineWidth=1+v.u*9;ctx.setLineDash([10,6]);ctx.lineDashOffset=off;ctx.beginPath();ctx.moveTo(px,8);ctx.lineTo(px,wy);ctx.stroke();ctx.restore()}
+  ctx.fillStyle=alpha(C.amber,.45);ctx.fillRect(tx,wy,tw,ty+th-wy);ctx.strokeStyle=C.fg;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx,ty+th);ctx.lineTo(tx+tw,ty+th);ctx.lineTo(tx+tw,ty);ctx.stroke();
+  const out=v.k*st.L,hx=tx+tw*.75;if(out>.02){ctx.save();ctx.strokeStyle=C.bad;ctx.lineWidth=1+out*12;ctx.setLineDash([8,6]);ctx.lineDashOffset=off;ctx.beginPath();ctx.moveTo(hx,ty+th);ctx.lineTo(hx,H);ctx.stroke();ctx.restore()}},
+ read(v,st){const Oi=v.u/v.k;return `niveau : <b>${fnum(st.L,0)}</b> · équilibre = entretien / fuite = <b>${fnum(Math.min(100,Oi),0)}</b>${Oi>100?' (plein)':''} · sans entretien, la moitié se vide en <b>${fnum(Math.log(2)/v.k,0)} jours</b>`}},
+
+visviva:{h:280,sliders:[{id:'k',label:'Vitesse au point de départ v / v<sub>circ</sub>',min:.55,max:1.6,step:.01,val:1.2,f:v=>fnum(v,2)}],
+ draw(ctx,W,H,v){const cx=W*0.64,cy=H/2,sc=Math.min((cx-14)/5.6,(H/2-14)/3.3),k=v.k,p=k*k,e=Math.abs(k*k-1),om=k>=1?0:Math.PI;
+  ctx.save();ctx.strokeStyle=e>=1?C.good:C.amber;ctx.lineWidth=2.5;ctx.beginPath();let pen=false;
+  for(let i=0;i<=720;i++){const th=i/720*2*Math.PI,den=1+e*Math.cos(th-om);if(den<0.03){pen=false;continue}const r=p/den;if(r>14){pen=false;continue}const X=cx+r*sc*Math.cos(th),Y=cy-r*sc*Math.sin(th);pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y);pen=true}
+  ctx.stroke();ctx.restore();dot(ctx,cx,cy,0.18*sc,C.cyan);dot(ctx,cx+sc,cy,5,C.fg)},
+ read(v){const k=v.k,eps=k*k/2-1,e=Math.abs(k*k-1);const rp=k<1?k*k/(2-k*k):1;
+  let s=`ε = v²/2 − μ/r = <b>${fnum(eps,2)}</b> → `;if(k*k>=2)s+='<span class="ok">libéré : trajectoire ouverte</span>';else if(rp<0.18)s+='<span class="ko">périgée sous la surface : impact</span>';else s+='lié (ε &lt; 0)';
+  if(e<1&&e>0.01)s+=` · Oberth : un même Δv rapporte <b>${fnum((1+e)/(1-e),1)} ×</b> plus d’énergie au périgée qu’à l’apogée`;return s}},
+
+levier:{h:250,sliders:[{id:'r',label:'Bras de levier r',min:.2,max:2,step:.05,val:1.2,f:v=>fnum(v,2)},{id:'th',label:'Angle d’application θ',min:0,max:180,step:1,val:90,f:v=>v.toFixed(0)+'°'}],
+ draw(ctx,W,H,v){const px=W*0.16,py=H*0.55,L=(W*0.74)/2,a=v.th*Math.PI/180,ex=px+v.r*L;
+  ctx.fillStyle=C.line2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-16,py+26);ctx.lineTo(px+16,py+26);ctx.closePath();ctx.fill();
+  line(ctx,px,py,ex,py,C.fg,6);arrow(ctx,ex-Math.cos(a)*70,py-Math.sin(a)*70,ex,py,C.amber,3)},
+ read(v){const M=v.r*Math.sin(v.th*Math.PI/180);return `M = r F sin θ = <b>${fnum(M,2)}</b> (F = 1) · pour le même effet qu’à r = 2 et θ = 90°, il faudrait F = <b>${M>0.01?fnum(2/M,1):'∞'}</b>`}},
+
+gyro:{h:280,anim:true,sliders:[{id:'w',label:'Vitesse de rotation ω (pratique régulière)',min:.5,max:10,step:.1,val:5,f:v=>fnum(v,1)},{id:'M',label:'Couple perturbateur (chocs)',min:0,max:1,step:.05,val:.4,f:v=>fnum(v,2)}],
+ init(v,st){st.phi=0},
+ step(dt,v,st){st.phi+=Math.min(3,v.M/(v.w*0.25))*dt},
+ tilt(v){return Math.min(80,8+450*v.M/(v.w*v.w))},
+ draw(ctx,W,H,v,st){const cx=W/2,by=H-34,L=H*0.62;const al=(this.tilt(v)+(v.M/v.w)*3*Math.sin(st.t*v.w*2))*Math.PI/180,ph=st.phi;
+  ctx.save();ctx.strokeStyle=C.line2;ctx.beginPath();ctx.ellipse(cx,by,90,14,0,0,7);ctx.stroke();ctx.restore();
+  const tx=cx+L*Math.sin(al)*Math.cos(ph),ty=by-L*Math.cos(al)+L*Math.sin(al)*Math.sin(ph)*0.28;
+  ctx.save();ctx.strokeStyle=alpha(C.cyan,.5);ctx.setLineDash([3,4]);ctx.beginPath();ctx.ellipse(cx,by-L*Math.cos(al),Math.max(1,L*Math.sin(al)),Math.max(1,L*Math.sin(al)*0.28),0,0,7);ctx.stroke();ctx.restore();
+  line(ctx,cx,by,tx,ty,C.fg,3);const mx=cx+(tx-cx)*0.7,my=by+(ty-by)*0.7;const ang=Math.atan2(ty-by,tx-cx);
+  ctx.save();ctx.translate(mx,my);ctx.rotate(ang+Math.PI/2);ctx.fillStyle=alpha(C.amber,.25);ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,46,12,0,0,7);ctx.fill();ctx.stroke();
+  for(let i=0;i<3;i++){const q=st.t*v.w*1.5+i*2.09;line(ctx,46*Math.cos(q),12*Math.sin(q),0,0,alpha(C.amber,.6),1)}ctx.restore();dot(ctx,cx,by,4,C.fg)},
+ read(v){const t=this.tilt(v);return `inclinaison ≈ <b>${fnum(t,0)}°</b> · précession ≈ <b>${fnum(Math.min(3,v.M/(v.w*0.25))*180/Math.PI,0)}°/s</b> · ${t<25?'<span class="ok">axe stable</span>':t<60?'ça vacille':'<span class="ko">la toupie tombe</span>'}`}},
+
+resonance:{h:250,anim:true,restT:2,auto(){},sliders:[{id:'z',label:'Amortissement ζ (repos, recul)',min:.03,max:.5,step:.01,val:.07,f:v=>fnum(v,2)}],
+ A(r,z){return 1/Math.sqrt((1-r*r)**2+(2*z*r)**2)},
+ init(v,st){st.ph=0},
+ step(dt,v,st){st.ph+=dt*1.6},
+ rr(st){const s=Math.sin(st.ph);return 1+.95*Math.sign(s)*Math.pow(Math.abs(s),1.8)},
+ draw(ctx,W,H,v,st){const b={x:20,y:26,w:W-40,h:H-50},xr=[0,2.2],yr=[0,8],r=this.rr(st),a=Math.min(yr[1],this.A(r,v.z)),near=Math.abs(r-1)<.08;
+  line(ctx,b.x,sy(b,yr,0),b.x+b.w,sy(b,yr,0),C.line2,1.5);const x1=sx(b,xr,1);line(ctx,x1,b.y,x1,sy(b,yr,0),C.dim,1,[3,4]);txt(ctx,'ton rythme propre',x1,sy(b,yr,0)+14,C.muted,'center','middle',10);
+  curve(ctx,b,xr,yr,q=>Math.min(yr[1],this.A(q,v.z)),alpha(C.fg,.35),1.5,null,null,300);
+  const X=sx(b,xr,r),Y=sy(b,yr,a);ctx.fillStyle=near?C.bad:C.amber;ctx.fillRect(X-1.5,Y,3,sy(b,yr,0)-Y);
+  if(near){ctx.save();ctx.globalAlpha=.25;dot(ctx,X,Y,12,C.bad);ctx.restore();txt(ctx,'RÉSONANCE',X,b.y-12,C.bad,'center','middle',13,`700 15px ${MONO}`)}dot(ctx,X,Y,5,near?C.bad:C.amber)},
+ read(v,st){const r=this.rr(st),a=this.A(r,v.z);return `rythme imposé / rythme propre = <b>${fnum(r,2)}</b> · amplitude <b>× ${fnum(a,1)}</b> · ${Math.abs(r-1)<.08?'<span class="ko">résonance : chaque poussée s’ajoute à la précédente</span>':'hors résonance : l’effort produit peu de mouvement'}`}},
+
+hooke:{h:200,anim:true,restT:1.2,sliders:[{id:'e',label:'Charge (intensité de l’épreuve)',min:0,max:3.2,step:.01,val:1.2,f:v=>fnum(v,2)}],
+ sig(e){if(e<=.5)return e;if(e<=2.5)return .5+.5*(1-Math.exp(-(e-.5)*1.5))/(1-Math.exp(-3));if(e<=3)return 1-.2*((e-2.5)/.5)**2;return NaN},
+ init(v,st){st.c=0},step(dt,v,st){st.c=(st.c+dt)%4.2},
+ draw(ctx,W,H,v,st){const cy=H/2,left=30,L0=Math.min(120,W*.25),sc=Math.min(60,(W-left-L0-90)/3.2),c=st.c,lf=c<.7?c/.7:c<2.1?1:c<2.8?1-(c-2.1)/.7:0,res=v.e>.5&&v.e<=3?v.e-this.sig(v.e):0,brk=v.e>3&&c>.5;
+  line(ctx,left,cy-40,left,cy+40,C.fg,3);
+  const coil=(x0,x1)=>{ctx.save();ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,cy);for(let i=1;i<14;i++)ctx.lineTo(x0+(x1-x0)*i/14,cy+(i%2?14:-14));ctx.lineTo(x1,cy);ctx.stroke();ctx.restore()};
+  if(brk){coil(left,left+L0*.6);txt(ctx,'RUPTURE',W*.6,cy,C.bad,'center','middle',16,`700 18px ${MONO}`);return}
+  const endX=left+L0+(lf*Math.min(v.e,3)+(1-lf)*res)*sc;coil(left,endX);ctx.fillStyle=C.fg;ctx.fillRect(endX,cy-14,22,28);
+  if(lf>0){ctx.save();ctx.globalAlpha=lf;arrow(ctx,endX+24,cy,endX+24+20+v.e*12,cy,C.cyan,3);ctx.restore()}},
+ read(v){if(v.e>3)return '<span class="ko">rupture : la charge dépasse ce que la structure peut porter</span>';const s=this.sig(v.e);return v.e<=.5?'<span class="ok">domaine élastique</span> : une fois la charge retirée, tu reviens exactement à ta forme':`déformation permanente : <b>${fnum(v.e-s,2)}</b> · ${v.e<1.4?'zone de croissance (surcompensation)':v.e<2.5?'la déformation s’accumule':'<span class="ko">proche de la rupture</span>'}`}},
+
+entropie:{h:280,anim:true,restT:2,auto(){},
+ init(v,st){st.cells=Array.from({length:180},()=>({o:1,a:0,h:0}));st.rep=0;st.acc=0;st.c=0},
+ on(st){return (st.c%16)<8},
+ step(dt,v,st){st.c+=dt;st.acc+=dt;const on=this.on(st);while(st.acc>.08){st.acc-=.08;for(const c of st.cells){if(c.o){if(Math.random()<.007){c.o=0;c.h=(Math.random()*5)|0;c.a=Math.random()*Math.PI}}else c.a+=(Math.random()-.5)*.35}
+  if(on){st.rep=Math.min(4,st.rep+2.5);let tries=0;while(st.rep>=1&&tries<60){tries++;const c=st.cells[(Math.random()*st.cells.length)|0];if(!c.o){c.o=1;st.rep-=1}}}}},
+ draw(ctx,W,H,v,st){const on=this.on(st),top=30,cs=st.cells,n=cs.length,HH=H-top;txt(ctx,on?'AVEC ENTRETIEN':'SANS ENTRETIEN',W/2,15,on?C.good:C.bad,'center','middle',13,`700 13px ${MONO}`);
+  let s=Math.floor(Math.sqrt(W*HH/n));while(s>4&&Math.ceil(n/Math.floor(W/s))*s>HH)s--;const cols=Math.floor(W/s),rows=Math.ceil(n/cols),ox=(W-cols*s)/2+s/2,oy=top+(HH-rows*s)/2+s/2,l=s*.34;
+  ctx.save();ctx.lineWidth=Math.max(1.5,s*.12);ctx.lineCap='round';[1,0].forEach(o=>{ctx.strokeStyle=o?C.amber:C.dim;ctx.beginPath();for(let i=0;i<n;i++){const c=cs[i];if(c.o!==o)continue;const x=ox+(i%cols)*s,y=oy+Math.floor(i/cols)*s,a=o?0:c.a,dx=l*Math.cos(a),dy=l*Math.sin(a);ctx.moveTo(x-dx,y-dy);ctx.lineTo(x+dx,y+dy)}ctx.stroke()});ctx.restore()},
+ read(v,st){const o=st.cells.filter(c=>c.o).length;return `en ordre : <b>${Math.round(o/st.cells.length*100)} %</b> · ${this.on(st)?'l’énergie apportée remet sans cesse les cases en ordre':'sans apport, le désordre s’étend case après case'}`}},
+
+cardan:{h:290,anim:true,restT:9,
+ ph(t){const T=t%12;return T<2.8?0:T<5.4?1:T<8.2?2:3},
+ draw(ctx,W,H,v,st){const T=st.t%12,ez=k=>{k=Math.max(0,Math.min(1,k));return k<.5?2*k*k:1-((-2*k+2)**2)/2};const cx=Math.max(36,W*.12),cy=H*.56,u=Math.min((W-cx-34)/4.6,(cy-30)/1.3,(H-cy-22)/1.15),P=(x,y)=>[cx+x*u,cy-y*u];
+  line(ctx,12,cy,W-12,cy,C.line2,1.5);line(ctx,cx,10,cx,H-10,C.line2,1);txt(ctx,'axe réel',W-14,cy+14,C.muted,'right');txt(ctx,'axe imaginaire',cx+8,14,C.muted);
+  for(let k=1;k<=4;k++){const[X]=P(k,0);line(ctx,X,cy-4,X,cy+4,C.muted,1);txt(ctx,String(k),X,cy+16,C.muted,'center')}
+  const wx=P(1.6,0)[0];ctx.fillStyle=alpha(C.bad,T<2.8?.45:.15);ctx.fillRect(wx-5,cy-30,10,60);
+  if(T<2.8){const s=T<1.4?ez(T/1.4):1-.35*ez((T-1.4)/1.4);const[X,Y]=P(1.45*s,0);dot(ctx,X,Y,7,C.amber,C.bg);if(T>1.1)txt(ctx,'bloqué : il faudrait √(−121)',wx+10,cy-40,C.bad)}
+  else{const k=ez((T-2.8)/2.2),q=ez((T-5.4)/2.4);const[o1x,o1y]=P(0,0),[a1x,a1y]=P(2*k,k);arrow(ctx,o1x,o1y,a1x,a1y,C.amber,3);if(k>.6)txt(ctx,'2 + i',a1x+8,a1y-8,C.amber,'left','middle',13);
+   const[b0x,b0y]=P(2*q,q),[b1x,b1y]=P(2*q+2*k,q-k);arrow(ctx,b0x,b0y,b1x,b1y,C.cyan,3);if(k>.6)txt(ctx,'2 − i',b1x+8,b1y+10,C.cyan,'left','middle',13);
+   if(T>=8.2){const g=Math.min(1,(T-8.2)/.8),[rx]=P(4,0);arrow(ctx,o1x,o1y,rx,cy,C.good,4,12);ctx.save();ctx.globalAlpha=g;dot(ctx,rx,cy,10,alpha(C.good,.3),C.good);ctx.restore();txt(ctx,'x = 4',rx,cy+30,C.good,'center','middle',14)}}},
+ read(v,st){return ['x³ = 15x + 4 : la formule de Cardan demande <b>√(−121)</b>. Sur l’axe réel, le chemin est bloqué.','Bombelli ose : √(−121) = 11 i. Les deux morceaux de la formule deviennent <b>2 + i</b> et <b>2 − i</b> : deux nombres imaginaires.','On les additionne : les parties imaginaires, <b>+i et −i, s’annulent</b>.','<span class="ok">Résultat : x = 4</span>, un nombre bien réel (4³ = 64 = 15 × 4 + 4). L’imaginaire était le détour.'][this.ph(st.t)]}},
+
+module:{h:270,auto(dt,v,st){st.au=(st.au||0)+dt;st.z=[2.2*Math.cos(.45*st.au),1.6*Math.sin(.7*st.au)]},
+ init(v,st){st.z=[1.6,1.1]},
+ view(W,H){const s=Math.min(W/6.6,H/4.6);return{cx:W/2,cy:H/2,s}},
+ pointer(x,y,W,H,v,st){const g=this.view(W,H);st.z=[Math.max(-3,Math.min(3,(x-g.cx)/g.s)),Math.max(-2.1,Math.min(2.1,(g.cy-y)/g.s))]},
+ draw(ctx,W,H,v,st){const g=this.view(W,H),[a,b]=st.z,P=(x,y)=>[g.cx+x*g.s,g.cy-y*g.s];
+  line(ctx,8,g.cy,W-8,g.cy,C.line2);line(ctx,g.cx,6,g.cx,H-6,C.line2);txt(ctx,'visible',W-10,g.cy-10,C.muted,'right');
+  const[zx,zy]=P(a,b),[ax]=P(a,0);line(ctx,zx,zy,ax,g.cy,C.cyan,1,[3,4]);dot(ctx,ax,g.cy,5,C.cyan);arrow(ctx,g.cx,g.cy,zx,zy,C.amber,3);dot(ctx,zx,zy,7,C.amber)},
+ read(v,st){const[a,b]=st.z;const r=Math.hypot(a,b),t=Math.atan2(b,a)*180/Math.PI;return `z = ${fnum(a,2)} ${b<0?'−':'+'} ${fnum(Math.abs(b),2)} i · r = <b>${fnum(r,2)}</b> · θ = <b>${fnum(t,0)}°</b> · projection sur l’axe réel : <b>${fnum(a,2)}</b>. z et z̄ ont la même projection, mais des vies intérieures opposées.`}},
+
+rotation:{h:270,auto(dt,v,st,api){st.at=(st.at||0)+dt;if(st.at<1.5||st.anim)return;st.at=0;if(st.pts.length>8){const P=[[1.12,40],[.9,-65],[1.2,120],[1,90],[1.06,25]];st.pk=((st.pk||0)+1)%P.length;api.set('r',P[st.pk][0]);api.set('phi',P[st.pk][1]);api.press(2)}else api.press(0)},
+ anim:true,sliders:[{id:'r',label:'Intensité de la rencontre r',min:.5,max:1.5,step:.05,val:1.12,f:v=>fnum(v,2)},{id:'phi',label:'Rotation φ',min:-180,max:180,step:5,val:40,f:v=>v.toFixed(0)+'°'}],
+ buttons:[{label:'Multiplier z',fn(v,st){const[x,y]=st.pts[st.pts.length-1];const a=v.phi*Math.PI/180;st.anim={from:[x,y],to:[v.r*(x*Math.cos(a)-y*Math.sin(a)),v.r*(x*Math.sin(a)+y*Math.cos(a))],t0:st.t,ang:a,r:v.r};st.turn+=v.phi}},
+  {label:'× i',fn(v,st){const[x,y]=st.pts[st.pts.length-1];st.anim={from:[x,y],to:[-y,x],t0:st.t,ang:Math.PI/2,r:1};st.turn+=90}},
+  {label:'Réinitialiser',fn(v,st){st.pts=[[1,0]];st.anim=null;st.turn=0}}],
+ init(v,st){st.pts=[[1,0]];st.turn=0},
+ step(dt,v,st){if(st.anim&&st.t-st.anim.t0>0.6){st.pts.push(st.anim.to);if(st.pts.length>40)st.pts.shift();st.anim=null}},
+ draw(ctx,W,H,v,st){let m=1.3;st.pts.forEach(p=>m=Math.max(m,Math.hypot(p[0],p[1])*1.15));if(st.anim)m=Math.max(m,Math.hypot(...st.anim.to)*1.15);m=Math.min(m,6);
+  const s=Math.min(W/2-14,H/2-14)/m,cx=W/2,cy=H/2;line(ctx,10,cy,W-10,cy,C.line2);line(ctx,cx,6,cx,H-6,C.line2);
+  ctx.save();ctx.strokeStyle=C.line2;ctx.setLineDash([2,5]);ctx.beginPath();ctx.arc(cx,cy,s,0,7);ctx.stroke();ctx.restore();
+  txt(ctx,'1',cx+s+4,cy+10,C.muted);txt(ctx,'i',cx+6,cy-s-6,C.muted);txt(ctx,'−1',cx-s-4,cy+10,C.muted,'right');
+  ctx.save();ctx.strokeStyle=C.dim;ctx.lineWidth=1;ctx.beginPath();st.pts.forEach((p,i)=>{const X=cx+p[0]*s,Y=cy-p[1]*s;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();ctx.restore();
+  st.pts.forEach((p,i)=>dot(ctx,cx+p[0]*s,cy-p[1]*s,3,i===st.pts.length-1?C.amber:C.dim));
+  let cur=st.pts[st.pts.length-1];if(st.anim){const k=Math.min(1,(st.t-st.anim.t0)/0.6),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const[x,y]=st.anim.from;const a=st.anim.ang*e,rr=1+(st.anim.r-1)*e;cur=[rr*(x*Math.cos(a)-y*Math.sin(a)),rr*(x*Math.sin(a)+y*Math.cos(a))]}
+  arrow(ctx,cx,cy,cx+cur[0]*s,cy-cur[1]*s,C.amber,3)},
+ read(v,st){const p=st.pts[st.pts.length-1];const n=st.pts.length-1;return `z = ${fnum(p[0],2)} ${p[1]<0?'−':'+'} ${fnum(Math.abs(p[1]),2)} i · |z| = <b>${fnum(Math.hypot(p[0],p[1]),2)}</b> · ${n} rencontre${n>1?'s':''} · rotation totale <b>${st.turn}°</b>${n>0&&Math.abs(p[0]-1)<1e-6&&Math.abs(p[1])<1e-6?' · <span class="ok">retour au point de départ, après le tour complet</span>':''}`}},
+
+spirale:{h:280,anim:true,restT:6,auto(){},sliders:[{id:'s',label:'σ : le petit gain à chaque tour',min:0,max:.3,step:.01,val:.12,f:v=>'+'+fnum(v,2)},{id:'w',label:'ω : rythme des cycles',min:.5,max:4,step:.1,val:2,f:v=>fnum(v,1)}],
+ draw(ctx,W,H,v,st){const t=st.t,cx=W/2,R=Math.min(W*.32,130),k=150,hNow=v.s*t*k,cam=hNow-H*.45,Y=h=>H-20-(h-cam),T=2*Math.PI/v.w;
+  const turns=Math.floor(t/T);for(let n=Math.max(0,turns-5);n<=turns;n++){const y=Y(v.s*n*T*k);if(y>8&&y<H-4){line(ctx,cx-R-18,y,cx-R-6,y,C.dim,1.5)}}
+  ctx.save();ctx.lineWidth=2.2;ctx.lineCap='round';const t0=Math.max(0,t-3*T),N=240;for(let i=1;i<=N;i++){const u0=t0+(t-t0)*(i-1)/N,u1=t0+(t-t0)*i/N,front=Math.sin(v.w*u1)<0;ctx.strokeStyle=front?C.amber:alpha(C.amber,.3);ctx.beginPath();ctx.moveTo(cx+R*Math.cos(v.w*u0),Y(v.s*u0*k)+R*.28*Math.sin(v.w*u0));ctx.lineTo(cx+R*Math.cos(v.w*u1),Y(v.s*u1*k)+R*.28*Math.sin(v.w*u1));ctx.stroke()}ctx.restore();
+  dot(ctx,cx+R*Math.cos(v.w*t),Y(hNow)+R*.28*Math.sin(v.w*t),6,C.amber)},
+ read(v,st){const g=Math.exp(v.s*2*Math.PI/v.w),T=2*Math.PI/v.w;return `tour n° ${Math.floor(st.t/T)+1} · gain à chaque tour : <b>× ${fnum(g,2)}</b> · ${v.s<.005?'cercle : la routine pure, sans montée':'<span class="ok">mêmes cycles, un cran plus haut à chaque tour</span>'}`}},
+
+interf:{h:250,anim:true,restT:2,auto(){},
+ step(dt,v,st){v.a=1;v.b=.8;v.d=90-90*Math.cos(st.t*2*Math.PI/4.5)},
+ draw(ctx,W,H,v){const s=Math.min((W-80)/2,H/2-24),ox=40,oy=H/2,h=(v.d||0)*Math.PI/360;
+  const z1=[Math.cos(-h),Math.sin(-h)],z2=[.8*Math.cos(h),.8*Math.sin(h)],S=[z1[0]+z2[0],z1[1]+z2[1]],P=([x,y])=>[ox+x*s,oy-y*s],p1=P(z1),pe=P(S);
+  arrow(ctx,ox,oy,p1[0],p1[1],C.cyan,2.5);arrow(ctx,p1[0],p1[1],pe[0],pe[1],C.cyan,2.5);arrow(ctx,ox,oy,pe[0],pe[1],C.amber,4,12)},
+ read(v){const R=Math.sqrt(1+.64+1.6*Math.cos((v.d||0)*Math.PI/180));return `déphasage <b>${Math.round(v.d||0)}°</b> · efficacité <b>${Math.round(R/1.8*100)} %</b> · ${(v.d||0)>150?'<span class="ko">objectifs en opposition</span>':(v.d||0)<25?'<span class="ok">objectifs alignés</span>':'alignement partiel'}`}},
+
+frottement:{h:300,anim:true,restT:1,sliders:[{id:'F',label:'Effort appliqué F',min:0,max:1.2,step:.01,val:.6,f:v=>fnum(v,2)}],
+ buttons:[{label:'Arrêter le bloc',fn(v,st){st.v=0;st.mov=false}}],
+ init(v,st){st.x=0;st.v=0;st.mov=false},
+ step(dt,v,st){if(!st.mov&&v.F>0.8)st.mov=true;if(st.mov){st.v+=(v.F-0.4)*2*dt;if(st.v<=0){st.v=0;st.mov=false}st.v=Math.min(st.v,2.5);st.x+=st.v*dt*80}},
+ draw(ctx,W,H,v,st){const gy=H*.62;line(ctx,10,gy,W-10,gy,C.line2,2);
+  const span=Math.max(60,W-140),bx=70+((st.x%span)+span)%span;ctx.fillStyle=st.mov?C.amber:C.fg;ctx.fillRect(bx,gy-44,64,44);
+  if(v.F>0.01)arrow(ctx,bx-6-v.F*60,gy-22,bx-3,gy-22,C.amber,3)},
+ read(v,st){return st.mov?(v.F>=.4?`<span class="ok">en mouvement</span> : tu peux relâcher jusqu’à <b>0,40</b> sans t’arrêter, deux fois moins que pour démarrer`:`<span class="ko">tu ralentis</span> : si tu t’arrêtes, il faudra repasser <b>0,80</b> pour redémarrer`):`immobile : il faut F &gt; <b>0,80</b> pour démarrer. Monte l’effort, puis redescends-le une fois lancé.`}},
+
+fatigue:{h:250,anim:true,restT:3,sliders:[{id:'s',label:'Intensité du stress répété (σ / σ rupture)',min:.2,max:1,step:.01,val:.6,f:v=>fnum(v*100,0)+' %'}],
+ N(s){return s<=.35?Infinity:Math.pow(10,Math.log10(s)/-0.07)},
+ auto(dt,v,st,api){st.at=(st.at||0)+dt;if(st.at>10){st.at=0;st.ai=((st.ai||0)+1)%4;api.set('s',[.6,.85,.3,.95][st.ai])}},
+ init(v,st){st.c=0;st.cyc=0;st.brk=0},change(v,st){this.init(v,st)},
+ step(dt,v,st){if(st.brk>0){st.brk-=dt;if(st.brk<=0)this.init(v,st);return}st.c+=dt;st.cyc=Math.pow(10,st.c*.9)-1;const N=this.N(v.s);if(st.cyc>=N){st.cyc=N;st.brk=2.2}else if(st.c>9.5)this.init(v,st)},
+ draw(ctx,W,H,v,st){const wx=40,cy=H*.5,L=W-110,T=22,N=this.N(v.s),inf=!isFinite(N),cr=inf?0:Math.min(1,Math.log10(1+st.cyc)/Math.log10(1+N));
+  ctx.fillStyle=C.line2;ctx.fillRect(wx-18,cy-50,18,100);
+  if(st.brk>0){const k=2.2-st.brk;ctx.fillStyle=C.amber;ctx.fillRect(wx,cy-T/2,10,T);ctx.save();ctx.translate(wx+10,cy+k*k*70);ctx.rotate(k*.9);ctx.fillRect(0,-T/2,L-10,T);ctx.restore();txt(ctx,'RUPTURE',wx+L*.5,24,C.bad,'center','middle',16,`700 18px ${MONO}`);return}
+  const d=v.s*44*Math.sin(st.t*7);ctx.beginPath();for(let i=0;i<=20;i++){const f=i/20;ctx.lineTo(wx+f*L,cy+d*f*f-T/2)}for(let i=20;i>=0;i--){const f=i/20;ctx.lineTo(wx+f*L,cy+d*f*f+T/2)}ctx.closePath();ctx.fillStyle=C.amber;ctx.fill();
+  if(cr>0){ctx.beginPath();ctx.moveTo(wx+2,cy-T/2);ctx.lineTo(wx+12,cy-T/2);ctx.lineTo(wx+7,cy-T/2+cr*T);ctx.closePath();ctx.fillStyle=C.bg;ctx.fill()}},
+ read(v){const N=this.N(v.s);if(!isFinite(N))return '<span class="ok">sous la limite d’endurance : répétable indéfiniment</span>, et chaque cycle te renforce';const y=N/365,dur=N<60?fnum(N,0)+' jours':y<1?fnum(N/30.4,1)+' mois':fnum(y,0)+' ans';
+  return `rupture après ≈ <b>${N<1e4?fnum(N,0):N.toExponential(1).replace('.',',')}</b> répétitions · à raison d’une par jour : <b>${dur}</b>`}},
+
+tunnel:{h:270,anim:true,restT:4,sliders:[{id:'V',label:'Hauteur de la peur V',min:1,max:3,step:.05,val:2,f:v=>fnum(v,2)},{id:'a',label:'Épaisseur : durée de l’étape a',min:.1,max:2,step:.05,val:.9,f:v=>fnum(v,2)},{id:'h',label:'Exposition progressive : chaque passage rabote la peur',min:0,max:1,step:.05,val:.6,f:v=>v>0?fnum(v*100,0)+' %':'non'}],
+ T(V,a){return Math.exp(-2*1.5*Math.sqrt(Math.max(.0001,V-.8))*a)},
+ auto(dt,v,st,api){const P=[[2,.45,0,7],[2.4,.85,1,12]];st.at=(st.at||0)+dt;if(st.pi==null){st.pi=0;const p=P[0];api.set('V',p[0]);api.set('a',p[1]);api.set('h',p[2]);st.at=0;return}if(st.at>P[st.pi%2][3]){st.at=0;st.pi++;const q=P[st.pi%2];api.set('V',q[0]);api.set('a',q[1]);api.set('h',q[2])}},
+ init(v,st){st.ps=[];st.acc=0;st.pass=0;st.tries=0;st.Vc=v.V;st.r=rng(9)},change(v,st){st.Vc=v.V;st.pass=0;st.tries=0},
+ step(dt,v,st){st.acc+=dt;if(st.acc>.28){st.acc=0;st.ps.push({x:-3,d:1,s:0})}const T=this.T(st.Vc,v.a);
+  for(const p of st.ps){p.x+=p.d*3.4*dt;if(p.s===0&&p.x>=0){st.tries++;if(st.r()<T){p.s=1;st.pass++;if(v.h>0)st.Vc=Math.max(.85,st.Vc-(st.Vc-.8)*.15*v.h)}else{p.s=-1;p.d=-1;p.x=0}}}
+  st.ps=st.ps.filter(p=>p.x<4.7&&p.x>-3.3)},
+ draw(ctx,W,H,v,st){const b=box(W,H,14,14,20,14),xr=[-3,4.5],yr=[-.3,3.2],x0=sx(b,xr,0),x1=sx(b,xr,v.a),y0=sy(b,yr,0),yV=sy(b,yr,st.Vc),yE=sy(b,yr,.8);
+  line(ctx,b.x,y0,b.x+b.w,y0,C.line2,2);ctx.fillStyle=alpha(C.bad,.3);ctx.fillRect(x0,yV,x1-x0,y0-yV);ctx.strokeStyle=C.bad;ctx.lineWidth=1.5;ctx.strokeRect(x0,yV,x1-x0,y0-yV);
+  for(const p of st.ps){ctx.save();if(p.s===1&&p.x<v.a)ctx.globalAlpha=.45;dot(ctx,sx(b,xr,p.x),yE,5,p.s===1?C.good:p.s===-1?C.dim:C.amber);ctx.restore()}},
+ read(v,st){const T=this.T(st.Vc,v.a),Ta=this.T(st.Vc,v.a/2),Tv=this.T(.8+.8*(st.Vc-.8),v.a);return `chance de traverser à chaque essai : <b>${fnum(T*100,T<.01?2:1)} %</b> · épaisseur ÷ 2 : <b>× ${fnum(Ta/T,1)}</b> · peur − 20 % : <b>× ${fnum(Tv/T,1)}</b>${v.h>0?` · peur actuelle <b>${fnum(st.Vc,2)}</b> (départ ${fnum(v.V,2)})`:''}`}},
+
+kalman:{h:200,anim:true,restT:4,auto(){},
+ init(v,st){st.tt=0;st.x=0;st.e=-.8},
+ step(dt,v,st){st.tt+=dt;st.x=.9*Math.sin(st.tt*.55)+.4*Math.sin(st.tt*1.4+1);st.e+=(st.x-st.e)*1.1*dt},
+ draw(ctx,W,H,v,st){const cy=H*.55,X=x=>W/2+x*(W/2-30)/1.5;line(ctx,14,cy,W-14,cy,C.line2,1.5);
+  const a=X(st.x),b=X(st.e);line(ctx,a,cy,b,cy,C.bad,4);if(Math.abs(a-b)>30)txt(ctx,'écart',(a+b)/2,cy-16,C.bad,'center');
+  dot(ctx,a,cy,8,C.fg);txt(ctx,'réalité',a,cy+24,C.fg,'center');dot(ctx,b,cy,8,C.amber);txt(ctx,'croyance',b,cy-30,C.amber,'center')},
+ read(v,st){return `écart entre ta croyance et la réalité : <b>${fnum(Math.abs(st.x-st.e),2)}</b> · la croyance se corrige en continu d’une fraction de cet écart`}},
+
+newton:{h:230,anim:true,restT:3,auto(){},
+ f(x){return x**3-2*x-5},fp(x){return 3*x*x-2},root:2.0945514815423265,
+ its(x0){const xs=[x0];for(let i=0;i<14;i++){const x=xs[xs.length-1],d=this.fp(x);if(Math.abs(d)<1e-9||Math.abs(x)>1e6)break;const nx=x-this.f(x)/d;xs.push(nx);if(Math.abs(nx-x)<1e-9)break}return xs},
+ init(v,st){const L=[3.5,-2.2,1.6,-.6,3.9,2.7,-1.4];st.li=st.li===undefined?0:(st.li+1)%L.length;st.xs=this.its(L[st.li]);st.k=0;st.p=0;st.hold=0},
+ step(dt,v,st){if(st.k>=st.xs.length-1){st.hold+=dt;if(st.hold>1.4)this.init(v,st);return}st.p+=dt/.8;if(st.p>=1){st.p=0;st.k++}},
+ draw(ctx,W,H,v,st){const xs=st.xs,cy=H*.62,lo=-3.3,hi=4.3,X=x=>24+(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*(W-48),ez=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  line(ctx,14,cy,W-14,cy,C.line2,2);ctx.save();ctx.strokeStyle=C.good;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(this.root),cy,12,0,7);ctx.stroke();ctx.restore();
+  const arc=(a,b,u)=>{const h=Math.min(80,Math.abs(b-a)*.5+12),P=t=>[(1-t)*(1-t)*a+2*(1-t)*t*(a+b)/2+t*t*b,(1-t)*(1-t)*cy+2*(1-t)*t*(cy-h*2)+t*t*cy];ctx.save();ctx.strokeStyle=alpha(C.amber,.8);ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<=30;i++){const q=P(u*i/30);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();ctx.restore();return P(u)};
+  for(let i=1;i<=st.k;i++)arc(X(xs[i-1]),X(xs[i]),1);for(let i=0;i<=st.k;i++)dot(ctx,X(xs[i]),cy,3.5,C.dim);
+  let pos=[X(xs[st.k]),cy];if(st.k<xs.length-1)pos=arc(X(xs[st.k]),X(xs[st.k+1]),ez(st.p));dot(ctx,pos[0],pos[1],7,C.amber)},
+ read(v,st){const xs=st.xs,n=st.k;const rows=xs.slice(0,n+1).map((y,i)=>{const e=Math.abs(y-this.root),d=e<1e-14?14:Math.max(0,Math.floor(-Math.log10(e)));return `<tr${i===n?' class="cur"':''}><td>x<sub>${i}</sub></td><td>${Math.abs(y)<1e6?fnum(y,10):y.toExponential(3)}</td><td>${d}</td></tr>`}).join('');return `<table class="iter"><thead><tr><th>n</th><th>x<sub>n</sub></th><th>bonnes décimales</th></tr></thead><tbody>${rows}</tbody></table>`}},
+
+biais:{h:260,anim:true,restT:3,sliders:[{id:'b',label:'Biais (erreur de méthode)',min:0,max:1,step:.05,val:.5,f:v=>fnum(v,2)},{id:'s',label:'Bruit (aléas)',min:.05,max:1,step:.05,val:.5,f:v=>fnum(v,2)},{id:'N',label:'Nombre d’essais N',min:1,max:100,step:1,val:40,f:v=>v.toFixed(0)}],
+ init(v,st){const r=rng(3);st.g=Array.from({length:100},()=>[gauss(r),gauss(r)]);st.k=0;st.acc=0;st.hold=0},change(v,st){st.k=Math.min(st.k,v.N)},
+ step(dt,v,st){if(st.k>=v.N){st.hold+=dt;if(st.hold>2.5){st.k=0;st.hold=0}return}st.acc+=dt;if(st.acc>1/Math.max(4,v.N/4)){st.acc=0;st.k++}},
+ mean(v,st){const k=Math.max(1,st.k);let a=0,c=0;for(let i=0;i<k;i++){a+=st.g[i][0];c+=st.g[i][1]}return[v.b+v.s*a/k,v.s*c/k]},
+ draw(ctx,W,H,v,st){const cx=W/2,cy=H/2,R=Math.min(W/2-20,H/2-12),u=R/2.3;
+  [1,.5].forEach(k=>{ctx.save();ctx.strokeStyle=C.line2;ctx.beginPath();ctx.arc(cx,cy,R*k,0,7);ctx.stroke();ctx.restore()});dot(ctx,cx,cy,5,C.good);
+  for(let i=0;i<st.k;i++){const[gx,gy]=st.g[i];dot(ctx,cx+(v.b+v.s*gx)*u,cy-v.s*gy*u,3,alpha(C.cyan,.75))}
+  if(st.k>0){const[mx,my]=this.mean(v,st);dot(ctx,cx+mx*u,cy-my*u,7,C.amber)}},
+ read(v,st){const[mx,my]=this.mean(v,st);return `écart de ta moyenne au but : <b>${fnum(Math.hypot(mx,my),2)}</b> · plancher du biais : <b>${fnum(v.b,2)}</b> · ${v.b>v.s/Math.sqrt(v.N)?'<span class="ko">le biais domine : réessayer ne suffit plus, change de méthode</span>':'<span class="ok">le bruit domine encore : continue à répéter</span>'}`}},
+
+tcm:{h:240,anim:true,restT:3,sliders:[{id:'e',label:'Erreur initiale de cap',min:1,max:10,step:.5,val:4,f:v=>fnum(v,1)+'°'},{id:'t',label:'Moment de la correction (part du trajet)',min:.05,max:.95,step:.01,val:.3,f:v=>fnum(v*100,0)+' %'}],
+ init(v,st){st.p=0;st.hold=0},step(dt,v,st){if(st.p>=1){st.hold+=dt;if(st.hold>1.5){st.p=0;st.hold=0}return}st.p=Math.min(1,st.p+dt/4)},
+ draw(ctx,W,H,v,st){const x0=30,x1=W-34,cy=H*.68,D=x1-x0,a=Math.min(60,v.e*3)*Math.PI/180,tn=Math.tan(a),p=st.p,t=v.t,cx=x0+t*D,cyc=cy-t*D*tn;
+  dot(ctx,x0,cy,6,C.cyan);dot(ctx,x1,cy,8,C.good);
+  let pos,dir;if(p<=t){pos=[x0+p*D,cy-p*D*tn];dir=-a}else{const f=(p-t)/(1-t);pos=[cx+(x1-cx)*f,cyc+(cy-cyc)*f];dir=Math.atan2(cy-cyc,x1-cx)}
+  line(ctx,x0,cy,p<=t?pos[0]:cx,p<=t?pos[1]:cyc,C.muted,2);if(p>t)line(ctx,cx,cyc,pos[0],pos[1],C.amber,2.5);
+  ctx.save();ctx.translate(pos[0],pos[1]);ctx.rotate(dir);ctx.fillStyle=C.fg;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-6);ctx.lineTo(-7,6);ctx.closePath();ctx.fill();ctx.restore()},
+ read(v){return `Δv nécessaire : <b>× ${fnum(1/(1-v.t),1)}</b> par rapport à une correction immédiate · sans correction, écart final : <b>${fnum(Math.tan(v.e*Math.PI/180)*100,1)} %</b> de la distance`}},
+
+pointfixe:{h:250,anim:true,restT:4,auto(){},
+ g(r,x){return r*x*(1-x)},
+ init(v,st){const R=[2.8,3.2,3.9];st.ri=st.ri===undefined?0:(st.ri+1)%3;st.r=R[st.ri];st.xs=[.2];for(let i=0;i<24;i++)st.xs.push(this.g(st.r,st.xs[i]));st.k=0;st.p=0;st.hold=0},
+ step(dt,v,st){if(st.k>=st.xs.length-1){st.hold+=dt;if(st.hold>1.2)this.init(v,st);return}st.p+=dt/.45;if(st.p>=1){st.p=0;st.k++}},
+ draw(ctx,W,H,v,st){const gx=W/2,top=20,bot=H-20,Y=x=>bot-x*(bot-top),ez=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,xs=st.xs,k=st.k;
+  ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.strokeRect(gx-40,top,80,bot-top);line(ctx,gx-60,Y(1-1/st.r),gx+60,Y(1-1/st.r),C.good,1.2);
+  for(let i=Math.max(0,k-10);i<=k;i++){ctx.save();ctx.globalAlpha=Math.max(0,.65-.06*(k-i)-(i===k?0:.06*st.p));line(ctx,gx-30,Y(xs[i]),gx+30,Y(xs[i]),C.amber,2);ctx.restore()}
+  const y=k<xs.length-1?xs[k]+(xs[k+1]-xs[k])*ez(st.p):xs[k];dot(ctx,gx,Y(y),9,C.amber)},
+ read(v,st){return st.r<3?'<span class="ok">la règle réduit l’écart : convergence vers l’équilibre</span>':st.r<3.5?'la règle est trop forte : on alterne entre deux états':'<span class="ko">règle poussée trop loin : chaos</span>'}},
+
+flo2:{h:240,anim:true,restT:4,sliders:[{id:'c',label:'Clarté de la direction',min:0,max:1,step:.05,val:.8,f:v=>fnum(v*100,0)+' %'}],
+ init(v,st){st.p=[-1,0];st.a=0;st.tr=[];st.r=st.r||rng(4);st.tt=0},
+ step(dt,v,st){st.tt+=dt;st.a+=(0-st.a)*v.c*3*dt+gauss(st.r)*(1-v.c)*3*Math.sqrt(dt);st.p[0]+=Math.cos(st.a)*dt*.3;st.p[1]+=Math.sin(st.a)*dt*.3;st.tr.push([st.p[0],st.p[1]]);if(st.tr.length>500)st.tr.shift();
+  if(st.p[0]>1.05||st.p[0]<-1.1||Math.abs(st.p[1])>.62||st.tt>14)this.init(v,st)},
+ draw(ctx,W,H,v,st){const X=x=>W/2+x*(W/2-20),Y=y=>H/2-y*(H/2-14)/.62;line(ctx,X(-1),Y(0),X(1)-14,Y(0),C.good,1.2,[6,5]);dot(ctx,X(1),Y(0),10,alpha(C.good,.25),C.good);txt(ctx,'but',X(1),Y(0)-22,C.good,'center');ctx.save();ctx.strokeStyle=alpha(C.amber,.7);ctx.lineWidth=2;ctx.beginPath();st.tr.forEach((p,i)=>{i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))});ctx.stroke();ctx.restore();
+  const[x,y]=st.p;arrow(ctx,X(x)-Math.cos(st.a)*16,Y(y)+Math.sin(st.a)*16,X(x)+Math.cos(st.a)*10,Y(y)-Math.sin(st.a)*10,C.fg,3,10)},
+ read(v){return v.c>.65?'<span class="ok">la direction est claire : le vecteur pointe et avance</span>':v.c<.3?'<span class="ko">sans direction, le vecteur erre et diverge</span>':'direction floue : on avance, mais en zigzag'}},
+
+flo3:{h:250,anim:true,restT:7,auto(dt,v,st,api){if(st.p===0&&!st.set){st.set=1;st.zi=((st.zi||0)+1)%3;api.set('z',[.25,.15,.45][st.zi]);api.set('d',0)}if(st.p>0)st.set=0},sliders:[{id:'z',label:'Amortissement ζ',min:.1,max:1.2,step:.05,val:.25,f:v=>fnum(v,2)},{id:'d',label:'Perturbation extérieure',min:0,max:1,step:.05,val:0,f:v=>fnum(v,2)}],
+ resp(v){const w=2,dt=.01,out=[];let y=0,yd=0;for(let i=0;i<=1200;i++){const t=i*dt;if(Math.abs(t-6)<dt/2)yd-=2.2*v.d;yd+=(w*w*(1-y)-2*v.z*w*yd)*dt;y+=yd*dt;if(i%4===0)out.push([t,y])}return out},
+ init(v,st){st.p=0;st.hold=0},
+ step(dt,v,st){if(st.p>=1){st.hold+=dt;if(st.hold>2.5){st.p=0;st.hold=0}return}st.p=Math.min(1,st.p+dt/7)},
+ draw(ctx,W,H,v,st){const b={x:20,y:22,w:W-40,h:H-44},xr=[0,12],yr=[-.1,1.9],r=this.resp(v),n=Math.max(1,Math.floor(r.length*st.p)),tn=r[n-1][0];
+  let i1=-1,i2=-1,ts=0;for(let i=1;i<r.length-1;i++){if(i1<0&&r[i][1]>1&&r[i][1]>=r[i-1][1]&&r[i][1]>=r[i+1][1])i1=i;else if(i1>=0&&i2<0&&r[i][1]<=r[i-1][1]&&r[i][1]<=r[i+1][1])i2=i}
+  for(let i=r.length-1;i>=0;i--){if(Math.abs(r[i][1]-1)>.05&&r[i][0]<(v.d>0?5.9:12)){ts=r[Math.min(r.length-1,i+1)][0];break}}
+  line(ctx,b.x,sy(b,yr,0),b.x+b.w,sy(b,yr,0),C.line2,1.5);
+  if(tn>ts){ctx.fillStyle=alpha(C.good,.13);const xa=sx(b,xr,ts),xb=sx(b,xr,v.d>0?6:12);ctx.fillRect(xa,sy(b,yr,1.05),xb-xa,sy(b,yr,.95)-sy(b,yr,1.05));txt(ctx,'convergence',(xa+xb)/2,sy(b,yr,1.05)-10,C.good,'center')}
+  line(ctx,b.x,sy(b,yr,1),b.x+b.w,sy(b,yr,1),C.good,1.5,[6,4]);txt(ctx,'consigne',b.x+b.w,sy(b,yr,1)+14,C.good,'right');
+  poly(ctx,b,xr,yr,r.slice(0,n),C.amber,2.5);
+  if(i1>=0&&tn>=r[i1][0]){const X=sx(b,xr,r[i1][0]);arrow(ctx,X,sy(b,yr,1),X,sy(b,yr,r[i1][1]),C.bad,1.8,7);txt(ctx,'dépassement',X,sy(b,yr,r[i1][1])-10,C.bad,'center')}
+  if(i2>=0&&tn>=r[i2][0]&&r[i2][0]<ts)txt(ctx,'oscillations',sx(b,xr,r[i2][0]),sy(b,yr,r[i2][1])+16,C.cyan,'center');
+  const q=r[n-1];dot(ctx,sx(b,xr,q[0]),sy(b,yr,q[1]),6,C.amber)},
+ read(v){const z=Math.min(v.z,.999),os=v.z<1?Math.exp(-z*Math.PI/Math.sqrt(1-z*z))*100:0;return `dépassement : <b>${fnum(os,0)} %</b> · ${v.z>=1?'aucun dépassement, mais réponse plus lente':'la réponse dépasse la consigne, oscille autour, puis converge dans la bande verte (± 5 %)'}${v.d>0?' · à mi-parcours, une perturbation écarte la réponse, qui revient vers la consigne':''}`}},
+
+flo4:{h:250,anim:true,restT:4,auto(){},
+ init(v,st){st.n=0;st.p=0;st.hold=0},
+ step(dt,v,st){if(st.n>=12){st.hold+=dt;if(st.hold>1.5)this.init(v,st);return}st.p+=dt/.7;if(st.p>=1){st.p=0;st.n++}},
+ draw(ctx,W,H,v,st){const k=.4,Y=x=>H-20-x*(H-50),w=(W-40)/12,X=i=>20+i*w,xs=[0],ez=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;for(let i=0;i<=st.n;i++)xs.push(xs[i]+k*(1-xs[i]));
+  line(ctx,14,Y(1),W-14,Y(1),C.good,1.2);ctx.save();ctx.strokeStyle=C.amber;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(0),Y(0));for(let i=1;i<=st.n;i++){ctx.lineTo(X(i),Y(xs[i-1]));ctx.lineTo(X(i),Y(xs[i]))}
+  const n=st.n,e=st.n<12?ez(st.p):0,cx=X(n)+w*Math.min(1,e*2),cyv=xs[n]+(xs[n+1]-xs[n])*Math.max(0,e*2-1);ctx.lineTo(cx,Y(xs[n]));if(e>.5)ctx.lineTo(cx,Y(cyv));ctx.stroke();ctx.restore();
+  const yy=e>.5?cyv:xs[n];line(ctx,cx+10,Y(yy),cx+10,Y(1),C.bad,2);dot(ctx,cx,Y(yy),7,C.fg)},
+ read(){return 'chaque correction ΔX<sub>n</sub> = k × erreur : plus l’erreur (en rouge) est grande, plus la marche suivante est haute'}},
+
+flo5:{h:250,anim:true,restT:5,sliders:[{id:'e',label:'Effort d’exploration',min:.2,max:1,step:.05,val:.6,f:v=>fnum(v*100,0)+' %'}],
+ resize(W,H,v,st){const c=Math.max(6,Math.floor(W/26)),r=Math.max(4,Math.floor(H/26));if(st.cols!==c||st.rows!==r){st.cols=c;st.rows=r;this.reset(st)}},
+ reset(st){st.kn=Array.from({length:st.cols*st.rows},(_,i)=>i%st.cols<2?1:0);st.p=[1,Math.floor(st.rows/2)];st.acc=0;st.hold=0;st.r=st.r||rng(12)},
+ step(dt,v,st){if(!st.kn)return;if(st.kn.every(x=>x)){st.hold+=dt;if(st.hold>1.5)this.reset(st);return}st.acc+=dt*v.e*9;while(st.acc>1){st.acc-=1;const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[st.p[0]+dx,st.p[1]+dy]).filter(([x,y])=>x>=0&&y>=0&&x<st.cols&&y<st.rows);
+  const un=nb.filter(([x,y])=>!st.kn[y*st.cols+x]);const pool=un.length&&st.r()<.8?un:nb;st.p=pool[Math.floor(st.r()*pool.length)];st.kn[st.p[1]*st.cols+st.p[0]]=1}},
+ draw(ctx,W,H,v,st){if(!st.kn)return;const s=Math.min(W/st.cols,H/st.rows),ox=(W-s*st.cols)/2,oy=(H-s*st.rows)/2;
+  for(let i=0;i<st.kn.length;i++){const x=ox+(i%st.cols)*s,y=oy+Math.floor(i/st.cols)*s;ctx.fillStyle=st.kn[i]?alpha(C.amber,.35):C.panel;ctx.fillRect(x+2,y+2,s-4,s-4)}
+  dot(ctx,ox+(st.p[0]+.5)*s,oy+(st.p[1]+.5)*s,s*.3,C.fg)},
+ read(v,st){const k=st.kn?st.kn.filter(x=>x).length/st.kn.length:0;return `variables connues : <b>${fnum(k*100,0)} %</b> · chaque case sombre est une inconnue : il faut du temps et de l’énergie pour l’éclairer`}},
+
+flo7:{h:260,anim:true,restT:4,auto(){},
+ init(v,st){st.c=0;st.x=0;st.b=0},
+ step(dt,v,st){st.c=(st.c+dt)%7.5;const u=(st.c-.6)/3.2;st.x=u>0&&u<1?-.8*Math.sin(Math.PI*u)**2:0;st.b+=(st.x-st.b)*.75*dt},
+ draw(ctx,W,H,v,st){const cx=W/2,Y=y=>H/2-y*(H/2-24),p=st.x-st.b;line(ctx,cx-110,Y(st.b),cx+110,Y(st.b),alpha(C.cyan,.7),1.2);txt(ctx,'baseline',cx+116,Y(st.b),C.cyan,'left');
+  if(p>.05){ctx.save();ctx.globalAlpha=Math.min(.5,p*1.5);dot(ctx,cx,Y(st.x),12+p*50,C.good);ctx.restore()}dot(ctx,cx,Y(st.x),10,p<-.05?C.bad:p>.05?C.good:C.amber)},
+ read(v,st){const p=st.x-st.b;return `ressenti = état − baseline = <b>${fnum(p,2)}</b> · ${p>.05?'<span class="ok">high par contraste : la baseline est descendue pendant le danger</span>':p<-.05?'<span class="ko">au fond : l’état est sous la baseline</span>':'quotidien : état et baseline se confondent'}`}},
+
+flo8:{h:260,anim:true,restT:5,auto(){},
+ init(v,st){st.c=0},
+ step(dt,v,st){st.c+=dt;if(st.c>2.2*9)st.c=0},
+ draw(ctx,W,H,v,st){const P=2.2,g=.075,dip=.12,b0=.18,bx=W/2-30,bw=60,top=16,bot=H-16,hh=bot-top,n=Math.floor(st.c/P),u=st.c/P-n,sm=k=>k*k*(3-2*k),base=b0+g*n,L=base+g*sm(u)-dip*Math.sin(Math.PI*Math.min(1,u*1.4))**2*(u<.72?1:0);
+  const fade=st.c>P*8.6?Math.max(0,1-(st.c-P*8.6)/(P*.4)):1;ctx.save();ctx.globalAlpha=fade;
+  for(let i=0;i<=n;i++){const y=bot-hh*(b0+g*i);line(ctx,bx-34,y,bx+bw+34,y,alpha(C.fg,.55),2)}
+  ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.strokeRect(bx,top,bw,hh);const effort=L<base-.01;ctx.fillStyle=effort?C.bad:C.amber;ctx.fillRect(bx,bot-hh*L,bw,hh*L);ctx.restore()},
+ read(){return 'après chaque effort, la jauge descend puis se reconstruit au-dessus de son niveau de départ : chaque trait marque un nouveau niveau'}},
+
+flo9:{h:250,anim:true,restT:4,sliders:[{id:'k',label:'Nombre d’étapes',min:1,max:8,step:1,val:4,f:v=>v.toFixed(0)}],
+ P(v){return Math.exp(-3/v.k)},
+ init(v,st){st.lv=0;st.acc=0;st.fail=0;st.hold=0;st.r=st.r||rng(3)},change(v,st){this.init(v,st)},
+ step(dt,v,st){if(st.fail>0)st.fail-=dt;if(st.lv>=v.k){st.hold+=dt;if(st.hold>1.5)this.init(v,st);return}st.acc+=dt;if(st.acc>.9){st.acc=0;if(st.r()<this.P(v))st.lv++;else st.fail=.5}},
+ draw(ctx,W,H,v,st){const k=v.k,x0=30,x1=W-30,base=H-20,Ht=H-50,w=(x1-x0)/k,h=Ht/k;ctx.fillStyle=C.panel;ctx.strokeStyle=C.fg;ctx.lineWidth=1.5;
+  for(let i=0;i<k;i++){ctx.fillRect(x0+i*w,base-(i+1)*h,(k-i)*w,h);ctx.strokeRect(x0+i*w,base-(i+1)*h,(k-i)*w,h)}
+  const lv=st.lv,dx=lv===0?x0-12:x0+(lv-.5)*w,dy=lv===0?base:base-lv*h,sh=st.fail>0?Math.sin(st.fail*40)*4:0;dot(ctx,dx+sh,dy-9,8,lv>=k?C.good:C.amber)},
+ read(v){return `chaque marche passe avec une probabilité ≈ <b>${fnum(this.P(v)*100,0)} %</b> · un seul mur de toute la hauteur : ≈ <b>5 %</b>`}},
+
+flo10:{h:280,anim:true,restT:6,sliders:[{id:'i',label:'Énergie produite (inputs : sommeil, nutrition, sens)',min:0,max:1,step:.05,val:.5,f:v=>fnum(v*100,0)+' %'},{id:'k',label:'Actions alimentées en même temps',min:1,max:10,step:1,val:4,f:v=>v.toFixed(0)}],
+ init(v,st){st.S=6;st.e=Array(10).fill(.2);st.ps=[];st.a1=0;st.a2=0;st.r=rng(21)},
+ step(dt,v,st){st.a1+=dt*v.i*5;while(st.a1>1){st.a1-=1;st.ps.push({src:0,a:st.r()*6.283,t:0})}
+  st.a2+=dt*3;while(st.a2>1){st.a2-=1;if(st.S>.5){st.S-=.2;st.ps.push({src:1,j:Math.floor(st.r()*v.k),t:0})}}
+  for(const p of st.ps){p.t+=dt*1.3;if(p.t>=1){p.done=1;if(p.src)st.e[p.j]+=.2;else st.S=Math.min(12,st.S+.25)}}
+  st.ps=st.ps.filter(p=>!p.done);st.e=st.e.map(x=>Math.max(.05,x*(1-.12*dt)))},
+ draw(ctx,W,H,v,st){const cx=W/2,cy=H/2,R=Math.min(W,H)*.38,pos=j=>{const a=-Math.PI/2+j*2*Math.PI/10;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+  for(const p of st.ps){let x,y;if(p.src){const[tx,ty]=pos(p.j);x=cx+(tx-cx)*p.t;y=cy+(ty-cy)*p.t;dot(ctx,x,y,3,C.amber)}else{const r0=Math.max(W,H)*.6*(1-p.t);x=cx+r0*Math.cos(p.a);y=cy+r0*Math.sin(p.a);dot(ctx,x,y,3,C.cyan)}}
+  for(let j=0;j<10;j++){const[x,y]=pos(j);dot(ctx,x,y,3+Math.sqrt(st.e[j])*9,j<v.k?C.amber:C.dim)}
+  dot(ctx,cx,cy,6+Math.sqrt(st.S)*10,C.fg)},
+ read(v,st){const tot=st.e.reduce((a,x)=>a+x,0);return `source : <b>${fnum(st.S,1)}</b> · énergie dans les actions : <b>${fnum(tot,1)}</b> · ${v.i<.05?'<span class="ko">sans input, la source se vide et les actions s’éteignent</span>':'chaque action ne grandit qu’en prenant à la source, et la source ne se remplit que par tes inputs'}`}},
+
+adv1:{h:240,anim:true,restT:3,sliders:[{id:'a',label:'Effet de chaque exposition α',min:.05,max:.5,step:.05,val:.2,f:v=>fnum(v*100,0)+' %'}],
+ init(v,st){st.V=1;st.n=0;st.c=0;st.hold=0},
+ step(dt,v,st){if(st.V<.05){st.hold+=dt;if(st.hold>1.5)this.init(v,st);return}st.c+=dt;if(st.c>1.1){st.c=0;st.n++;st.V*=1-v.a}},
+ draw(ctx,W,H,v,st){const cx=W/2,cy=H/2,R=Math.min(W,H)*.4;const p=st.c<.35?1-st.c/.35:0;
+  if(p>0){ctx.save();ctx.strokeStyle=C.fg;ctx.globalAlpha=p;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R*(1.05-.25*p),0,7);ctx.stroke();ctx.restore()}
+  ctx.save();ctx.globalAlpha=.25+.75*st.V;dot(ctx,cx,cy,8+R*.85*st.V,C.bad);ctx.restore()},
+ read(v,st){return `peur restante : <b>${fnum(st.V*100,0)} %</b> après <b>${st.n}</b> exposition${st.n>1?'s':''} sans danger réel`}},
+
+adv2:{h:220,anim:true,restT:4,sliders:[{id:'mu',label:'Direction μ (pas moyen vers le but)',min:0,max:.06,step:.005,val:.025,f:v=>fnum(v,3)},{id:'s',label:'Hasard σ',min:.02,max:.2,step:.01,val:.1,f:v=>fnum(v,2)}],
+ init(v,st){st.x=0;st.m=[];st.c=0;st.n=0;st.r=st.r||rng(31)},
+ step(dt,v,st){st.c+=dt;if(st.c>.18){st.c=0;st.n++;st.m.push(st.x);if(st.m.length>40)st.m.shift();st.x=Math.max(-.2,st.x+v.mu+v.s*gauss(st.r));if(st.x>=1||st.n>200)this.init(v,st)}},
+ draw(ctx,W,H,v,st){const X=x=>30+(x+.2)/1.2*(W-60),cy=H/2;line(ctx,14,cy,W-14,cy,C.line2,2);dot(ctx,X(0),cy,5,C.cyan);dot(ctx,X(1),cy,10,alpha(C.good,.25),C.good);
+  st.m.forEach((m,i)=>dot(ctx,X(m),cy,3,alpha(C.amber,.1+.5*i/st.m.length)));dot(ctx,X(st.x),cy,8,C.amber)},
+ read(v,st){return v.mu<.003?'<span class="ko">sans direction, le hasard seul ne mène nulle part</span>':`pas n° ${st.n} · chaque pas est incertain, mais la dérive μ finit toujours par te mener au but`}},
+
+adv4:{h:250,anim:true,restT:4,sliders:[{id:'k',label:'Information apportée par chaque essai',min:.1,max:.5,step:.05,val:.25,f:v=>fnum(v*100,0)+' %'}],
+ init(v,st){st.r=st.r||rng(41);st.s=1;st.c=0;st.n=0;st.hold=0;st.pts=Array.from({length:60},()=>[gauss(st.r),gauss(st.r)])},
+ step(dt,v,st){if(st.s<.06){st.hold+=dt;if(st.hold>1.5)this.init(v,st);return}st.c+=dt;if(st.c>1){st.c=0;st.n++;st.s*=1-v.k}},
+ draw(ctx,W,H,v,st){const cx=W*.55,cy=H/2,R=Math.min(W,H)*.32,p=st.c<.3?1-st.c/.3:0;
+  st.pts.forEach(([x,y])=>dot(ctx,cx+x*st.s*R,cy+y*st.s*R,3,alpha(C.cyan,.7)));dot(ctx,cx,cy,6,C.good);
+  if(p>0){ctx.save();ctx.globalAlpha=p;ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,st.s*R*2.2,0,7);ctx.stroke();ctx.restore()}},
+ read(v,st){return `essai n° ${st.n} · incertitude restante : <b>${fnum(st.s*100,0)} %</b> · même raté, chaque essai resserre le nuage autour de la réponse`}},
+
+adv5:{h:220,anim:true,restT:3,auto(){},sliders:[{id:'P',label:'Durée d’un cycle',min:2,max:8,step:.5,val:4,f:v=>fnum(v,1)+' s'}],
+ f(t,P){const n=Math.floor(t/P),h=Math.sin(n*12.9898+4.1)*43758.5453,A=.3+.7*(h-Math.floor(h));return A*Math.sin(2*Math.PI*t/P)},
+ draw(ctx,W,H,v,st){const t=st.t,win=12,x0=16,x1=W-40,y0=H/2,Y=f=>y0-f*(H/2-28);line(ctx,x0,y0,W-14,y0,C.muted,1,[6,4]);
+  ctx.save();ctx.lineWidth=2.2;ctx.lineCap='round';const N=300;for(let i=1;i<=N;i++){const fa=this.f(t-win+win*(i-1)/N,v.P),fb=this.f(t-win+win*i/N,v.P);ctx.strokeStyle=fb>=0?C.good:C.bad;ctx.beginPath();ctx.moveTo(x0+(x1-x0)*(i-1)/N,Y(fa));ctx.lineTo(x0+(x1-x0)*i/N,Y(fb));ctx.stroke()}ctx.restore();
+  const fn=this.f(t,v.P),col=fn>=0?C.good:C.bad;dot(ctx,x1,Y(fn),6,col);txt(ctx,fn>=0?'récompense':'souffrance',x1-10,Y(fn)+(fn>=0?-16:18),col,'right','middle',11)},
+ read(v){return 'l’ampleur change d’un cycle à l’autre, mais dans chaque cycle la récompense et la souffrance ont la même ampleur : le cycle se compense toujours'}},
+
+adv6:{h:260,anim:true,restT:5,sliders:[{id:'n',label:'Petites expositions avant la grosse attaque',min:0,max:8,step:1,val:5,f:v=>v.toFixed(0)}],
+ init(v,st){st.A=0;st.k=0;st.c=0;st.big=0;st.res=0;st.ang=0;st.r=st.r||rng(51)},
+ step(dt,v,st){st.c+=dt;if(st.res!==0){if(st.c>1.6)this.init(v,st);return}if(st.k<v.n){if(st.c>.9){st.c=0;st.k++;st.A+=1;st.ang=st.r()*6.283}}else if(!st.big){if(st.c>.9){st.big=1;st.c=0}}else if(st.c>.8){st.res=st.A>=4?1:-1;st.c=0}},
+ draw(ctx,W,H,v,st){const cx=W/2,cy=H/2,R0=26,th=4+st.A*4;
+  if(st.res!==-1){ctx.save();ctx.strokeStyle=C.cyan;ctx.lineWidth=th;ctx.beginPath();ctx.arc(cx,cy,R0+th/2,0,7);ctx.stroke();ctx.restore()}
+  dot(ctx,cx,cy,R0-4,st.res===-1?C.bad:C.fg);
+  if(st.k<v.n&&st.c<.6){const p=st.c/.6,d=R0+th+60*(1-p);dot(ctx,cx+Math.cos(st.ang)*d,cy+Math.sin(st.ang)*d,4,C.bad)}
+  if(st.big&&st.res===0){const p=Math.min(1,st.c/.8),d=R0+th+Math.min(W/2-40,160)*(1-p);dot(ctx,cx-d,cy,12,C.bad)}
+  if(st.res===1){const d=R0+th+40*Math.min(1,st.c);dot(ctx,cx-d,cy,12,alpha(C.bad,.4))}},
+ read(v,st){return st.res===1?'<span class="ok">la grosse attaque rebondit : le bouclier s’est construit avec les petites</span>':st.res===-1?'<span class="ko">sans assez de petites expositions, la grosse attaque passe</span>':`bouclier : <b>${st.A}</b> couche${st.A>1?'s':''} · il en faut 4 pour arrêter la grosse attaque`}},
+
+adv7:{h:220,anim:true,restT:5,sliders:[{id:'h',label:'Durcissement à chaque cycle',min:.1,max:.5,step:.05,val:.3,f:v=>fnum(v*100,0)+' %'}],
+ init(v,st){st.n=0;st.c=0;st.k=1;st.marks=[]},
+ step(dt,v,st){st.c+=dt;if(st.c>1.5){st.c=0;st.marks.push(1/st.k);st.n++;st.k*=1+v.h;if(st.n>6)this.init(v,st)}},
+ draw(ctx,W,H,v,st){const cy=H/2,left=30,L0=Math.min(100,W*.22),S=Math.min(170,W-left-L0-90),c=st.c,lf=c<.4?c/.4:c<1?1:c<1.3?1-(c-1)/.3:0,endX=left+L0+lf*S/st.k;
+  line(ctx,left,cy-40,left,cy+40,C.fg,3);
+  st.marks.forEach((m,i)=>{const x=left+L0+m*S+11;line(ctx,x,cy+30,x,cy+48,alpha(C.muted,.3+.1*i),2);if(i===0)txt(ctx,'1er cycle',x,cy+60,C.muted,'center','middle',10)});
+  ctx.save();ctx.strokeStyle=C.amber;ctx.lineWidth=1.5+Math.min(5,st.n*.8);ctx.beginPath();ctx.moveTo(left,cy);for(let i=1;i<14;i++)ctx.lineTo(left+(endX-left)*i/14,cy+(i%2?14:-14));ctx.lineTo(endX,cy);ctx.stroke();ctx.restore();
+  ctx.fillStyle=C.fg;ctx.fillRect(endX,cy-14,22,28);if(lf>0){ctx.save();ctx.globalAlpha=lf;arrow(ctx,endX+24,cy,endX+64,cy,C.cyan,3);txt(ctx,'même force',endX+44,cy-28,C.cyan,'center','middle',10);ctx.restore()}},
+ read(v,st){return `cycle n° ${st.n+1} · avec la même force, le ressort s’étire <b>${fnum(1/st.k*100,0)} %</b> de la première fois : chaque épreuve maîtrisée le rend plus raide`}},
+
+yin1:{h:260,anim:true,restT:2,sliders:[{id:'w',label:'Vitesse de rotation',min:.1,max:1.5,step:.05,val:.4,f:v=>fnum(v,2)}],
+ init(v,st){st.a=0},step(dt,v,st){st.a+=dt*v.w},
+ draw(ctx,W,H,v,st){const cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,a=st.a,L=C.fg,D=C.panel;ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
+  ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fillStyle=D;ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,R,-Math.PI/2,Math.PI/2);ctx.arc(0,R/2,R/2,Math.PI/2,-Math.PI/2,true);ctx.arc(0,-R/2,R/2,Math.PI/2,-Math.PI/2,false);ctx.closePath();ctx.fillStyle=L;ctx.fill();
+  dot(ctx,0,-R/2,R/7,D);dot(ctx,0,R/2,R/7,L);ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.strokeStyle=C.fg;ctx.lineWidth=2;ctx.stroke();ctx.restore()},
+ read(){return 'chaque moitié contient un point de l’autre : au cœur du clair, un germe de sombre ; au cœur du sombre, un germe de clair'}}
+};
+
+/* ---------- application ---------- */
+let curSim=null,idx=0;
+function pad(n){return String(n).padStart(2,'0')}
+function show(i,dir){idx=(i+LAWS.length)%LAWS.length;const l=LAWS[idx],st=$('#stage');
+ st.innerHTML=`<div class="meta"><b>${l.code}</b> · ${esc(l.nom)}</div><div class="fx">${l.f}</div><blockquote class="max">${esc(l.maxime)}</blockquote><div class="simbox" id="simhost"></div>`;
+ st.classList.remove('enter');void st.offsetWidth;st.style.setProperty('--dir',dir<0?'-24px':'24px');if(dir)st.classList.add('enter');
+ mountSim($('#simhost'),l);
+ const p=LAWS[(idx-1+LAWS.length)%LAWS.length],n=LAWS[(idx+1)%LAWS.length];
+ $('#prevl').textContent='← '+p.court;$('#nextl').textContent=n.court+' →';$('#count').textContent=`${pad(idx+1)} / ${LAWS.length}`;
+ document.querySelectorAll('#toclist a').forEach(a=>a.classList.toggle('on',a.dataset.id===l.id));store.set('cdv-last',l.id)}
+function go(i,dir){const l=LAWS[(i+LAWS.length)%LAWS.length];pendingDir=dir;if(location.hash!=='#loi-'+l.id)location.hash='loi-'+l.id;else show(l.i,dir)}
+let pendingDir=0;
+function route(){const h=location.hash.slice(1);let l=h.startsWith('loi-')?BY[h.slice(4)]:null;if(!l)l=BY[store.get('cdv-last',LAWS[0].id)]||LAWS[0];show(l.i,pendingDir);pendingDir=0;window.scrollTo(0,0)}
+function buildToc(){let h='<div class="grid">';DOMS.forEach(d=>{const ls=LAWS.filter(l=>l.dom===d.id);if(!ls.length)return;h+=`<div><h3>${d.id} · ${esc(d.nom)}</h3>`;ls.forEach(l=>{h+=`<a href="#loi-${l.id}" data-id="${l.id}"><i>${l.code}</i><span>${esc(l.nom)}</span></a>`});h+='</div>'});$('#toclist').innerHTML=h+'</div>';
+ $('#toclist').addEventListener('click',e=>{if(e.target.closest('a'))closeToc()})}
+function openToc(){$('#toc').hidden=false;const on=$('#toclist a.on');if(on)on.scrollIntoView({block:'center'});$('#tocclose').focus()}
+function closeToc(){$('#toc').hidden=true;$('#tocbtn').focus()}
+$('#tocbtn').onclick=openToc;$('#tocclose').onclick=closeToc;$('#toc').addEventListener('click',e=>{if(e.target.id==='toc')closeToc()});
+$('#prev').onclick=()=>go(idx-1,-1);$('#next').onclick=()=>go(idx+1,1);
+document.addEventListener('keydown',e=>{if(!$('#toc').hidden){if(e.key==='Escape')closeToc();return}const t=e.target;if(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')return;if(e.key==='ArrowRight')go(idx+1,1);else if(e.key==='ArrowLeft')go(idx-1,-1)});
+let tx=null,ty=null;const stg=$('#stage');
+stg.addEventListener('touchstart',e=>{const t=e.target;if(t.closest('input,details')||(t.tagName==='CANVAS'&&t.style.touchAction==='none')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stg.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dy)<45)go(idx+(dx<0?1:-1),dx<0?1:-1)},{passive:true});
+readColors();buildToc();route();window.addEventListener('hashchange',route);
+})();
+</script>
+
+</body></html>

@@ -1,4 +1,6 @@
-# Antifragile
+# Applis Android (WebView)
 
-Appli Android (WebView) qui affiche la page interactive sur l'antifragilité.
-Chaque push sur `main` compile l'APK ; il apparaît dans **Releases** (Antifragile.apk).
+- `app/` : **Antifragile**
+- `mecanique/` : **Mécanique de la vie**
+
+Chaque push sur `main` compile les deux APK ; ils apparaissent dans **Releases**.
