@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antifragile</title>
-<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Dix exemples animés (muscle, os et loi de Wolff, système immunitaire, arbre et vent, forêt après incendie, hydre, évolution, aviation, stratégie des haltères, effet Lindy) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
+<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Neuf exemples animés (muscle, os et loi de Wolff, système immunitaire, arbre et vent, forêt après incendie, hydre, évolution, aviation, effet Lindy) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
@@ -121,7 +121,6 @@ const EX=[
  {k:'hydra',t:"L'hydre",ph:[['Stress','coupure'],['Réponse','bourgeon'],['Renforcement','deux têtes']],a:'Chaque échec bien encaissé ouvre deux nouvelles voies.'},
  {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."},
  {k:'avia',t:"L'aviation",ph:[['Stress','accident'],['Réponse','enquête'],['Renforcement','nouvelle règle']],a:'Chaque erreur analysée protège tous ceux qui suivent.'},
- {k:'barbell',t:'La stratégie des haltères',sub:'optionnalité',ph:[['Stress','volatilité'],['Réponse','pertes plafonnées'],['Renforcement','gain ouvert']],a:"Protège l'essentiel, puis multiplie les petits paris."},
  {k:'lindy',t:"L'effet Lindy",ph:[['Stress','le temps'],['Réponse','filtrage'],['Renforcement','espérance de vie']],a:'Ce qui a duré a de bonnes chances de durer encore.'}
 ];
 document.getElementById('ex').innerHTML=EX.map(e=>`<section class="sc rv"><h2>${e.t}${e.sub?`<span>${e.sub}</span>`:''}</h2><div class="vis"><svg data-s="${e.k}" viewBox="0 0 600 300" role="img" aria-label="${e.t} : ${e.ph.map(p=>p[1]).join(', ')}"></svg></div><ul class="ph">${e.ph.map(p=>`<li><b>${p[0]}</b>${p[1]}</li>`).join('')}</ul><p class="an">${e.a}</p></section>`).join('');
@@ -286,17 +285,6 @@ D.avia=t=>{
  const sl=S(t,.46,.64);
  if(sl>0)s+=`<path class="k" stroke-width="1.5" stroke-dasharray="6 6" d="M40,112H${f(L(40,560,sl))}"/>`;
  [0,.09,.18].forEach(d=>{const q=S(t,.67+d,.92+d*.3);if(q>0&&q<1)s+=plane(L(30,570,q),112-Math.sin(q*Math.PI)*0)});
- return s;
-};
-
-D.barbell=t=>{
- const vol=S(t,.04,.12)*(1-S(t,.28,.36)),sh=vol*4*Math.sin(t*70),r=S(t,.38,.64),g=S(t,.67,.9);
- let s=`<path class="m" d="M60,240H540"/>`;
- s+=`<rect class="st" stroke-width="2.5" x="${f(80+sh)}" y="140" width="130" height="100" rx="3"/>`;
- [300,345,390,435,480].forEach((x,i)=>{const jit=vol*14*Math.sin(t*50+i*1.7),win=i===3,h=win?L(22,150,r):L(22,4,r);const hh=Math.max(3,h+jit);s+=`<rect class="${win&&r>.2?'kf':'mf'}" x="${x}" y="${f(240-hh)}" width="26" height="${f(hh)}" rx="2"/>`});
- if(vol>0)[60,95].forEach((y,i)=>{const x=-80+((t*1600+i*260)%700);s+=`<path class="a" stroke-width="2.5" opacity="${f(vol)}" d="M${f(x)},${y}q20,-14 40,0t40,0t40,0"/>`});
- const h0=60,h1=h0+L(0,70,g);
- s+=`<rect class="mf" opacity=".25" x="552" y="${f(240-h1)}" width="16" height="${f(h1)}"/><rect class="kf" x="552" y="${f(240-h1)}" width="16" height="${f(h1)}" opacity="${f(.15+.85*g)}"/><path class="m" stroke-width="1.5" d="M546,${240-h0}H574"/>`;
  return s;
 };
 
