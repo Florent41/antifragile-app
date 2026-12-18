@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antifragile</title>
-<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Six exemples animés (muscle, os et loi de Wolff, système immunitaire, forêt après incendie, hydre, évolution) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
+<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Sept exemples animés (muscle, os et loi de Wolff, système immunitaire, forêt après incendie, hydre, évolution, aviation) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
@@ -118,7 +118,8 @@ const EX=[
  {k:'immune',t:"L'immunité",ph:[['Stress','infection'],['Réponse','anticorps'],['Renforcement','mémoire']],a:'Chaque épreuve traversée laisse une mémoire qui protège.'},
  {k:'forest',t:'La forêt',ph:[['Stress','incendie'],['Réponse','germination'],['Renforcement','régénération']],a:'Ce qui brûle fait de la place à ce qui doit pousser.'},
  {k:'hydra',t:"L'hydre",ph:[['Stress','coupure'],['Réponse','bourgeon'],['Renforcement','deux têtes']],a:'Chaque échec bien encaissé ouvre deux nouvelles voies.'},
- {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."}
+ {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."},
+ {k:'avia',t:"L'aviation",ph:[['Stress','accident'],['Réponse','enquête'],['Renforcement','nouvelle règle']],a:'Chaque erreur analysée protège tous ceux qui suivent.'}
 ];
 document.getElementById('ex').innerHTML=EX.map(e=>`<section class="sc rv"><h2>${e.t}${e.sub?`<span>${e.sub}</span>`:''}</h2><div class="vis"><svg data-s="${e.k}" viewBox="0 0 600 300" role="img" aria-label="${e.t} : ${e.ph.map(p=>p[1]).join(', ')}"></svg></div><ul class="ph">${e.ph.map(p=>`<li><b>${p[0]}</b>${p[1]}</li>`).join('')}</ul><p class="an">${e.a}</p></section>`).join('');
 
@@ -251,6 +252,21 @@ D.evo=t=>{
  s+=`<path class="m" stroke-width="1.5" d="M100,272H500"/>`+bell(MU0,1,'m',1.5);
  const g=S(t,.68,.86);
  if(g>0){s+=bell(MU1,g,'k',2.5);const a=S(t,.74,.9);if(a>0){const x0=X(MU0),x1=L(x0,X(MU1),a);s+=`<path class="k" stroke-width="2" d="M${f(x0)},292H${f(x1)}M${f(x1-7)},286L${f(x1)},292L${f(x1-7)},298"/>`}}
+ return s;
+};
+
+const plane=(x,y,c='kf')=>`<path class="${c}" d="M${f(x+11)},${f(y)}L${f(x-8)},${f(y-6)}L${f(x-4)},${f(y)}L${f(x-8)},${f(y+6)}Z"/>`;
+D.avia=t=>{
+ let s=`<path class="bk" stroke-width="2.5" d="M300,262L380,168L460,262Z"/><path class="m" d="M60,262H540"/>`;
+ const p=S(t,.02,.26),ix=L(40,362,p),iy=L(172,192,p);
+ if(t<.27)s+=`<path class="m" stroke-dasharray="4 6" d="M40,172L${f(ix)},${f(iy)}"/>`+plane(ix,iy);
+ const bo=t>.25?Math.exp(-(t-.26)*18):0;
+ if(bo>.03)for(let k=0;k<7;k++){const a=k/7*Math.PI*2,r0=10+(t-.26)*160,r1=r0+14;s+=`<path class="a" stroke-width="3" opacity="${f(bo)}" d="M${f(364+r0*Math.cos(a))},${f(190+r0*Math.sin(a))}L${f(364+r1*Math.cos(a))},${f(190+r1*Math.sin(a))}"/>`}
+ const fl=S(t,.36,.46);
+ if(fl>0)s+=`<path class="k" stroke-width="2" d="M380,168V${f(L(168,118,fl))}"/><path class="kf" opacity="${f(fl)}" d="M380,118l22,7l-22,7Z"/>`;
+ const sl=S(t,.46,.64);
+ if(sl>0)s+=`<path class="k" stroke-width="1.5" stroke-dasharray="6 6" d="M40,112H${f(L(40,560,sl))}"/>`;
+ [0,.09,.18].forEach(d=>{const q=S(t,.67+d,.92+d*.3);if(q>0&&q<1)s+=plane(L(30,570,q),112-Math.sin(q*Math.PI)*0)});
  return s;
 };
 
