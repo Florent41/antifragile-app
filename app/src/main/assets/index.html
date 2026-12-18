@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antifragile</title>
-<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Neuf exemples animés (muscle, os et loi de Wolff, système immunitaire, arbre et vent, forêt après incendie, hydre, évolution, aviation, effet Lindy) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
+<meta name="claude:search" content="Explication visuelle et interactive du concept d'antifragilité de Nassim Taleb : ce qui se renforce sous le stress et les chocs. Six exemples animés (muscle, os et loi de Wolff, système immunitaire, forêt après incendie, hydre, évolution) montrent le cycle stress, réponse, renforcement. Une comparaison finale interactive envoie un même choc à un objet fragile, robuste et antifragile, avec une courbe de convexité. Style minimaliste, noir et blanc avec un accent orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
@@ -116,12 +116,9 @@ const EX=[
  {k:'muscle',t:'Le muscle',ph:[['Stress','micro-lésions'],['Réponse','réparation'],['Renforcement','hypertrophie']],a:"L'effort d'aujourd'hui devient la capacité de demain."},
  {k:'bone',t:"L'os",sub:'loi de Wolff',ph:[['Stress','charge'],['Réponse','ostéoblastes'],['Renforcement','densification']],a:'On devient solide là où la vie appuie.'},
  {k:'immune',t:"L'immunité",ph:[['Stress','infection'],['Réponse','anticorps'],['Renforcement','mémoire']],a:'Chaque épreuve traversée laisse une mémoire qui protège.'},
- {k:'tree',t:"L'arbre et le vent",sub:'thigmomorphogenèse',ph:[['Stress','vent'],['Réponse','perception'],['Renforcement','tronc et racines']],a:"Ce qui plie sans casser s'enracine plus profondément."},
  {k:'forest',t:'La forêt',ph:[['Stress','incendie'],['Réponse','germination'],['Renforcement','régénération']],a:'Ce qui brûle fait de la place à ce qui doit pousser.'},
  {k:'hydra',t:"L'hydre",ph:[['Stress','coupure'],['Réponse','bourgeon'],['Renforcement','deux têtes']],a:'Chaque échec bien encaissé ouvre deux nouvelles voies.'},
- {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."},
- {k:'avia',t:"L'aviation",ph:[['Stress','accident'],['Réponse','enquête'],['Renforcement','nouvelle règle']],a:'Chaque erreur analysée protège tous ceux qui suivent.'},
- {k:'lindy',t:"L'effet Lindy",ph:[['Stress','le temps'],['Réponse','filtrage'],['Renforcement','espérance de vie']],a:'Ce qui a duré a de bonnes chances de durer encore.'}
+ {k:'evo',t:"L'évolution",ph:[['Stress','sélection'],['Réponse','reproduction'],['Renforcement','adaptation']],a:"Les erreurs des individus deviennent la force de l'ensemble."}
 ];
 document.getElementById('ex').innerHTML=EX.map(e=>`<section class="sc rv"><h2>${e.t}${e.sub?`<span>${e.sub}</span>`:''}</h2><div class="vis"><svg data-s="${e.k}" viewBox="0 0 600 300" role="img" aria-label="${e.t} : ${e.ph.map(p=>p[1]).join(', ')}"></svg></div><ul class="ph">${e.ph.map(p=>`<li><b>${p[0]}</b>${p[1]}</li>`).join('')}</ul><p class="an">${e.a}</p></section>`).join('');
 
@@ -203,7 +200,7 @@ D.forest=t=>{
  });
  const fl=S(t,.04,.16)-S(t,.24,.36);
  if(fl>0)[[120,60],[165,85],[210,70],[255,95],[300,75],[345,90],[390,65],[435,88],[480,62]].forEach(([x,H],i)=>{const h=H*fl*(1+.12*Math.sin(t*90+i*2));s+=`<path class="af" opacity=".92" d="M${x-7},240C${x-12},${f(240-h*.45)} ${x},${f(240-h*.6)} ${x},${f(240-h)}C${x},${f(240-h*.6)} ${x+12},${f(240-h*.45)} ${x+7},240Z"/>`});
- const NT=[[130,72],[185,104],[235,86],[290,116],[345,78],[400,98],[460,84]];
+ const NT=[[130,140],[185,170],[235,150],[290,180],[345,145],[400,165],[460,150]];
  const sd=S(t,.36,.48),so=S(t,.35,.4)*(1-S(t,.6,.68));
  NT.forEach(([x,h],i)=>{
   if(so>0)s+=`<circle class="af" r="4" cx="${x}" cy="${f(L(140,236,sd))}" opacity="${f(so)}"/>`;
@@ -254,53 +251,6 @@ D.evo=t=>{
  s+=`<path class="m" stroke-width="1.5" d="M100,272H500"/>`+bell(MU0,1,'m',1.5);
  const g=S(t,.68,.86);
  if(g>0){s+=bell(MU1,g,'k',2.5);const a=S(t,.74,.9);if(a>0){const x0=X(MU0),x1=L(x0,X(MU1),a);s+=`<path class="k" stroke-width="2" d="M${f(x0)},292H${f(x1)}M${f(x1-7)},286L${f(x1)},292L${f(x1-7)},298"/>`}}
- return s;
-};
-
-D.tree=t=>{
- const wd=S(t,.04,.16)*(1-S(t,.28,.36)),b=wd*(1+.15*Math.sin(t*60)),g=S(t,.67,.92),rg=S(t,.4,.9);
- const tx=300+70*b,ty=95+8*b;
- let s='';
- [[-80,34],[-40,58],[0,46],[40,58],[80,34],[-110,16],[110,16]].forEach(([dx,dy])=>{const k=L(.5,1,rg);s+=`<path class="${rg>.5?'k':'m'}" stroke-width="${f(L(1.5,3,g))}" d="M300,250Q${f(300+dx*.3*k)},${f(250+dy*.7*k)} ${f(300+dx*k)},${f(250+dy*k)}"/>`});
- const ro=S(t,.4,.48)*(1-S(t,.86,.94));
- if(ro>0)[[-80,34],[-40,58],[40,58],[80,34]].forEach(([dx,dy])=>{const k=L(.5,1,rg);s+=`<circle class="af" r="4" cx="${f(300+dx*k)}" cy="${f(250+dy*k)}" opacity="${f(ro)}"/>`});
- s+=`<path class="m" d="M90,250H510"/>`;
- s+=`<path class="k" stroke-width="${f(L(8,17,g))}" d="M300,250Q300,175 ${f(tx)},${f(ty+40)}"/>`;
- s+=`<circle class="bk" stroke-width="2.5" cx="${f(tx)}" cy="${f(ty)}" r="48"/>`;
- const sp=S(t,.34,.4)*(1-S(t,.62,.68));
- if(sp>0)for(const y of[205,220,235])s+=`<path class="a" stroke-width="3" opacity="${f(sp)}" d="M${f(286-6*g)},${y}h-10M${f(314+6*g)},${y}h10"/>`;
- if(wd>0)[70,110,150,190,130,90].forEach((y,i)=>{const x=-60+((t*1400+i*150)%720);s+=`<path class="a" stroke-width="2.5" opacity="${f(wd)}" d="M${f(x)},${y}h${50+i%3*14}"/>`});
- return s;
-};
-
-const plane=(x,y,c='kf')=>`<path class="${c}" d="M${f(x+11)},${f(y)}L${f(x-8)},${f(y-6)}L${f(x-4)},${f(y)}L${f(x-8)},${f(y+6)}Z"/>`;
-D.avia=t=>{
- let s=`<path class="bk" stroke-width="2.5" d="M300,262L380,168L460,262Z"/><path class="m" d="M60,262H540"/>`;
- const p=S(t,.02,.26),ix=L(40,362,p),iy=L(172,192,p);
- if(t<.27)s+=`<path class="m" stroke-dasharray="4 6" d="M40,172L${f(ix)},${f(iy)}"/>`+plane(ix,iy);
- const bo=t>.25?Math.exp(-(t-.26)*18):0;
- if(bo>.03)for(let k=0;k<7;k++){const a=k/7*Math.PI*2,r0=10+(t-.26)*160,r1=r0+14;s+=`<path class="a" stroke-width="3" opacity="${f(bo)}" d="M${f(364+r0*Math.cos(a))},${f(190+r0*Math.sin(a))}L${f(364+r1*Math.cos(a))},${f(190+r1*Math.sin(a))}"/>`}
- const fl=S(t,.36,.46);
- if(fl>0)s+=`<path class="k" stroke-width="2" d="M380,168V${f(L(168,118,fl))}"/><path class="kf" opacity="${f(fl)}" d="M380,118l22,7l-22,7Z"/>`;
- const sl=S(t,.46,.64);
- if(sl>0)s+=`<path class="k" stroke-width="1.5" stroke-dasharray="6 6" d="M40,112H${f(L(40,560,sl))}"/>`;
- [0,.09,.18].forEach(d=>{const q=S(t,.67+d,.92+d*.3);if(q>0&&q<1)s+=plane(L(30,570,q),112-Math.sin(q*Math.PI)*0)});
- return s;
-};
-
-const LY=[[60,0],[22,1],[95,0],[30,1],[14,1],[48,0],[26,1],[78,0]];
-D.lindy=t=>{
- const ag=S(t,.04,.4)*80,g=S(t,.67,.92);
- let s=`<path class="k" stroke-width="1.5" d="M300,48V262"/>`;
- LY.forEach(([a0,fr],i)=>{
-  const y=66+i*26,a=a0+ag;let o=1,c='k';
-  if(fr){const d=.12+i*.025;if(t>d-.05&&t<d)c='a';o=1-S(t,d,d+.06)}
-  if(o<=0)return;
-  s+=`<path class="${c}" stroke-width="${f(fr?6:L(6,9,S(t,.38,.6)))}" opacity="${f(o)}" d="M${f(300-a)},${y}H300"/>`;
-  if(!fr&&g>0)s+=`<path class="m" stroke-width="3" stroke-dasharray="2 7" d="M306,${y}H${f(306+a*.95*g)}"/>`;
- });
- const sw=S(t,.04,.34);
- if(sw>0&&sw<1)s+=`<path class="a" stroke-width="2" opacity="${f(1-S(t,.3,.36))}" d="M${f(L(120,300,sw))},50V262"/>`;
  return s;
 };
 
